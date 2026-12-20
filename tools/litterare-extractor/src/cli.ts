@@ -112,17 +112,19 @@ function firstField(fields: CatalogField[], ...labels: string[]) {
 }
 
 function classifyMedia(resource: string | null, systematik: string | null) {
-  // "Ressource" is the catalog's explicit media type; use the classification
-  // code only as a fallback because many codes describe subject/genre, not media.
-  const value = (resource ?? systematik ?? "").toLocaleLowerCase("de");
-  if (!value) return null;
-  if (/hörbuch|hoerbuch|\bhb\b/.test(value)) return "Hörbuch";
-  if (/e-book|ebook|\be-?book\b/.test(value)) return "E-Book";
-  if (/zeitschrift|magazin|\bzs\b/.test(value)) return "Zeitschrift";
-  if (/\bdvd\b|blu.?ray|film/.test(value)) return "Film";
-  if (/\bcd\b|tonträger|musik/.test(value)) return "Audio";
-  if (/\bbuch\b|\b(j|k|jd)\b|kinderbuch/.test(value)) return "Buch";
-  return null;
+  const classify = (raw: string | null) => {
+    const value = (raw ?? "").toLocaleLowerCase("de");
+    if (!value) return null;
+    if (/hörbuch|hoerbuch|\bhb\b/.test(value)) return "Hörbuch";
+    if (/e-book|ebook|\be-?book\b/.test(value)) return "E-Book";
+    if (/zeitschrift|magazin|\bzs\b/.test(value)) return "Zeitschrift";
+    if (/\bdvd\b|blu.?ray|film/.test(value)) return "Film";
+    if (/\bcd\b|tonträger|musik/.test(value)) return "Audio";
+    if (/\bbuch\b|\b(j|k|jd)\b|kinderbuch/.test(value)) return "Buch";
+    return null;
+  };
+  // Explicit resource is authoritative when understood; classification is fallback.
+  return classify(resource) ?? classify(systematik);
 }
 
 function readCover($: cheerio.CheerioAPI) {
@@ -148,6 +150,7 @@ async function readDetail(book: BookLink) {
     title,
     catalogTitle: firstField(fields, "Titel"),
     mediaType: classifyMedia(resource, systematik),
+    resource,
     systematik,
     isbn,
     publisher: firstField(fields, "Verlag"),
@@ -192,11 +195,42 @@ async function sample(query: string, limit: number) {
   }, null, 2));
 }
 
+
+async function catalogSample(limit: number) {
+  // The unfiltered search page lists the complete catalog (currently 7,571 records).
+  const page = await getHtml(SEARCH);
+  const $ = cheerio.load(page.html);
+  const seen = new Set<string>();
+  const links: BookLink[] = [];
+  $('a[href*="/litterare/manDetail/"]').each((_, el) => {
+    if (links.length >= limit) return;
+    const href = $(el).attr("href") ?? "";
+    const id = href.match(/\/litterare\/manDetail\/(\d+)/)?.[1];
+    const title = clean($(el).text());
+    if (!id || !title || seen.has(id)) return;
+    seen.add(id);
+    links.push({ id, url: absolute(href), title });
+  });
+
+  const books = [];
+  for (const book of links) {
+    books.push(await readDetail(book));
+    await new Promise(resolve => setTimeout(resolve, 350));
+  }
+  console.log(JSON.stringify({
+    mode: "unfiltered-catalog-sample",
+    catalogResultCount: clean($("body").text()).match(/Ergebnisse\s+\d+\s*-\s*\d+\s+von\s+[\d.]+/)?.[0] ?? null,
+    extracted: books.length,
+    books
+  }, null, 2));
+}
+
 async function main() {
   const [command = "inspect", query = "Internet", rawLimit = "3"] = process.argv.slice(2);
   if (command === "inspect") return inspect();
   if (command === "sample") return sample(query, Math.max(1, Math.min(10, Number(rawLimit) || 3)));
-  throw new Error("Commands: inspect | sample [query] [limit]");
+  if (command === "catalog-sample") return catalogSample(Math.max(1, Math.min(10, Number(query) || 5)));
+  throw new Error("Commands: inspect | sample [query] [limit] | catalog-sample [limit]");
 }
 
 main().catch(error => {
