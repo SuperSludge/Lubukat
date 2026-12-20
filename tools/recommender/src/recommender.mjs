@@ -27,7 +27,8 @@ function tokens(value) {
 }
 
 function values(record, field) {
-  const value = record?.[field];
+  const aliases = { systematics: "systematik" };
+  const value = record?.[field] ?? record?.[aliases[field]];
   if (Array.isArray(value)) return value.filter(Boolean).map(String);
   return value == null || value === "" ? [] : [String(value)];
 }
