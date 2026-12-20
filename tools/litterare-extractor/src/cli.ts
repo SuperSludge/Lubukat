@@ -217,7 +217,8 @@ async function sample(query: string, limit: number) {
       hasIsbn: Boolean(book.isbn),
       hasPublisher: Boolean(book.publisher),
       hasCover: Boolean(book.cover),
-      fieldCount: book.fields.length,\n      fieldLabels: [...new Set(book.fields.map(field => field.label))]
+      fieldCount: book.fields.length,
+      fieldLabels: [...new Set(book.fields.map(field => field.label))]
     }))
   }, null, 2));
 }
@@ -264,7 +265,8 @@ async function catalogSample(pageIndexes: number[], limitPerPage: number) {
       hasIsbn: Boolean(book.isbn),
       hasPublisher: Boolean(book.publisher),
       hasCover: Boolean(book.cover),
-      fieldCount: book.fields.length,\n      fieldLabels: [...new Set(book.fields.map(field => field.label))]
+      fieldCount: book.fields.length,
+      fieldLabels: [...new Set(book.fields.map(field => field.label))]
     }))
   }, null, 2));
 }
