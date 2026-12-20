@@ -1,40 +1,22 @@
 # LITTERAre Extractor
 
-Eigenständiges TypeScript-Tool zur Untersuchung und späteren Extraktion des öffentlichen LITTERAre-Katalogs für Ludera.
+Eigenständiges TypeScript-Tool zur Untersuchung und späteren Extraktion des öffentlichen LITTERAre-Katalogs für Ludera. Es läuft mit Node.js 22 oder neuer; GitHub Actions ist nur die Ausführungsumgebung.
 
-Das Tool ist nicht an GitHub Actions gebunden. Es läuft mit Node.js auf jeder geeigneten Plattform. GitHub Actions dient zunächst nur als bequem ausführbare Umgebung.
-
-## Aktueller Stand
-
-Der erste Schritt untersucht die Suchseite und gibt technische Metadaten aus:
-
-- HTTP-Status und finale URL
-- Seitentitel und Überschriften
-- Suchformulare und deren Felder
-- Tabellen- und Linkstruktur
-- mögliche Pagination-Links
-
-Es werden noch keine vollständigen Buchdatensätze gesammelt. Zuerst müssen wir die tatsächliche Such- und Detailseitenstruktur verstehen.
-
-## Lokal ausführen
-
-Voraussetzung: Node.js 22 oder neuer.
+## Befehle
 
 ```bash
 npm install
 npm run typecheck
 npm run inspect
+npm run sample -- "Internet" 3
 ```
 
-## Über GitHub Actions ausführen
+- `inspect`: untersucht Suchformular, Trefferanzahl und Detail-Links.
+- `sample`: führt eine Stichwortsuche aus und liest maximal 10 Treffer samt Detailseiten.
+- Die Ausgabe erfolgt als JSON auf stdout; es werden keine Katalogdaten committet.
 
-Im Repository unter **Actions → Inspect LITTERAre catalog → Run workflow** starten.
+## GitHub Actions
 
-Der Workflow liest nur die öffentliche Suchseite aus. Er benötigt keine Zugangsdaten und schreibt keine Katalogdaten ins Repository.
+Unter **Actions → Inspect LITTERAre catalog → Run workflow** starten. Suchbegriff und Anzahl der Detailseiten (1–10) sind einstellbar. Zwischen Detailseiten liegt eine kurze Pause.
 
-## Nächste Schritte
-
-1. Suchformular und Pagination anhand des Inspektionslaufs verstehen.
-2. Einen einzelnen Suchtreffer und dessen Detailseite untersuchen.
-3. Parser für einen einzelnen Datensatz implementieren und validieren.
-4. Erst danach die vollständige, gedrosselte Extraktion mit Checkpointing ergänzen.
+Dies ist eine technische Stichprobe, kein vollständiger Katalogexport. Vor einem vollständigen Export müssen Berechtigung, Abrufrate und der Umgang mit urheberrechtlich geschützten Beschreibungen geklärt werden. Zugangsdaten gehören ausschließlich in serverseitige Secrets.
