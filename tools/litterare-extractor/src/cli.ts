@@ -19,7 +19,7 @@ async function inspectSearchPage(): Promise<void> {
   });
 
   if (!response.ok) {
-    throw new Error(\`LITTERAre returned HTTP \${response.status} \${response.statusText}\`);
+    throw new Error(`LITTERAre returned HTTP ${response.status} ${response.statusText}`);
   }
 
   const html = await response.text();
@@ -75,13 +75,13 @@ async function inspectSearchPage(): Promise<void> {
     htmlLength: html.length
   };
 
-  process.stdout.write(\`\${JSON.stringify(report, null, 2)}\n\`);
+  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }
 
 const command = process.argv[2] ?? "inspect";
 
 if (command !== "inspect") {
-  throw new Error(\`Unknown command: \${command}. Available command: inspect\`);
+  throw new Error(`Unknown command: ${command}. Available command: inspect`);
 }
 
 inspectSearchPage().catch(error => {
