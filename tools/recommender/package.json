@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Deterministic content-based recommendation prototype for Ludera",
   "scripts": {
-    "test": "node --test src/*.test.mjs"
+    "test": "node --test src/*.test.mjs",
+    "evaluate": "node src/evaluate-catalog.mjs"
   },
   "engines": {
     "node": ">=22"
