@@ -6,7 +6,8 @@
   "description": "LITTERAre catalog inspection and extraction tool for Ludera",
   "scripts": {
     "inspect": "tsx src/cli.ts inspect",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "sample": "tsx src/cli.ts sample"
   },
   "dependencies": {
     "cheerio": "^1.0.0"
