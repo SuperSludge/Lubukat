@@ -138,6 +138,18 @@ function contributorsFrom(fields: CatalogField[]): CatalogContributor[] {
     "Verfasser/-in",
     "Geistige/-r Schöpfer/-in",
     "Illustrator/-in",
+    "Übersetzer/-in",
+    "Herausgeber/-in",
+    "Herausgebendes Organ",
+    "Künstler/-in",
+    "Mitwirkende/-r",
+    "Erzähler/-in",
+    "Komponist/-in",
+    "Schauspieler/-in",
+    "Regisseur/-in",
+    "Redner/-in",
+    "Fotograf/-in",
+    "Verfasser/-in von ergänzendem Text",
     "Sonstige"
   ];
   return roles.flatMap(role => allFields(fields, role).map(name => ({ role, name })));
@@ -148,12 +160,15 @@ function classifyMedia(resource: string | null, systematik: string | null) {
     const value = (raw ?? "").toLocaleLowerCase("de");
     if (!value) return null;
     if (/\btonie\b/.test(value)) return "Tonie";
+    if (/^software$/.test(value)) return "Software";
+    if (/^karte$/.test(value)) return "Karte";
+    if (/^sonstige$/.test(value)) return "Sonstiges";
     if (/hörbuch|hoerbuch|\bhb\b/.test(value)) return "Hörbuch";
     if (/e-book|ebook|\be-?book\b/.test(value)) return "E-Book";
     if (/zeitschrift|magazin|\bzs\b/.test(value)) return "Zeitschrift";
     if (/\bdvd\b|blu.?ray|film/.test(value)) return "Film";
     if (/\bcd\b|tonträger|musik/.test(value)) return "Audio";
-    if (/\bbuch\b|\b(j|k|jd)\b|kinderbuch/.test(value)) return "Buch";
+    if (/^buch$/.test(value) || /\b(j|k|jd)\b|kinderbuch/.test(value)) return "Buch";
     return null;
   };
   // Explicit resource is authoritative when understood; classification is fallback.
@@ -178,7 +193,7 @@ async function readDetail(book: BookLink) {
   const title = clean($("h1.page-title").first().text()) || book.title;
   const contributors = contributorsFrom(fields);
   const author = firstField(fields, "Autor", "Autoren", "Verfasser", "Verfasserin", "Verfasser/-in", "Mitwirkende", "Geistiger Schöpfer", "Geistige/-r Schöpfer/-in", "Urheber");
-  const description = firstField(fields, "Inhalt", "Zusammenfassung", "Beschreibung", "Abstract", "Annotation", "Kurzbeschreibung");
+  const description = firstField(fields, "Zusammenfassung des Inhalts", "Inhalt", "Zusammenfassung", "Beschreibung", "Abstract", "Annotation", "Kurzbeschreibung");
 
   return {
     id: book.id,
@@ -487,7 +502,7 @@ async function catalogFull() {
           listPrice: firstField(fields, "Listenpreis"),
           rating: firstField(fields, "Bewertung"),
           antolin: firstField(fields, "Antolin"),
-          description: firstField(fields, "Inhalt", "Zusammenfassung", "Beschreibung", "Abstract", "Annotation", "Kurzbeschreibung"),
+          description: firstField(fields, "Zusammenfassung des Inhalts", "Inhalt", "Zusammenfassung", "Beschreibung", "Abstract", "Annotation", "Kurzbeschreibung"),
           fields,
           cover: readCover($),
           holdings: [],
