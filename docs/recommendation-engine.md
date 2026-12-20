@@ -12,7 +12,7 @@ The first version uses only the public catalog snapshot. It does not require use
 
 For a selected catalog item, the engine:
 
-1. Excludes the selected record itself and duplicate/near-duplicate catalog records where confidently identifiable.
+1. Excludes the selected record itself and same-media records with the same ISBN. More advanced edition/work deduplication is not implemented yet.
 2. Computes content similarity against the remaining catalog.
 3. Applies a modest same-media-type preference.
 4. Selects up to ten results, preferring same-type candidates first but admitting cross-media candidates when they are genuinely relevant.
@@ -29,7 +29,7 @@ For a selected catalog item, the engine:
 | Title and subtitle | Supporting topic signal |
 | Authors and contributors | Supporting signal; role-aware |
 | Media type | Small ranking preference, never a relevance signal |
-| Language | Compatibility constraint/preference where useful |
+| Language | Future compatibility filter; not part of the current prototype |
 
 Publisher, publication year, list price, rating, and Antolin data are not primary similarity signals. They may later support filters or audience-specific ranking, but should not make unrelated titles appear similar.
 
@@ -58,7 +58,7 @@ Use adaptive selection, not a rigid 7/2/1 split:
 
 - First rank relevant candidates of the same media type.
 - Then consider other media types and include the strongest relevant matches.
-- Avoid near-duplicates and repeated editions of the same work where possible.
+- Exclude same-media ISBN duplicates; broader work/edition deduplication remains a later improvement.
 - Return fewer than ten results if the catalog does not contain ten candidates above the minimum relevance threshold.
 
 This gives same-type recommendations priority without hiding a genuinely useful audiobook, film, Tonie, magazine, game, or other catalog medium.
