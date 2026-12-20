@@ -37,18 +37,18 @@ Publisher, publication year, list price, rating, and Antolin data are not primar
 
 Keep the score components separate and configurable. A first candidate model is:
 
-- 30% description similarity
-- 25% subject similarity
-- 15% interests similarity
-- 15% systematics similarity
-- 10% title similarity
+- 35% subject similarity
+- 25% systematics similarity
+- 15% description similarity
+- 15% title similarity
+- 5% interests similarity
 - 5% contributor similarity
 
 These are starting weights for evaluation, not final truth. If a field is missing on either item, redistribute its weight proportionally across the available signals rather than treating missing metadata as a mismatch.
 
-For keyword-like fields, use normalized tokens and inverse-document-frequency weighting so that rare, informative terms count more than common terms. For multi-value fields, use a weighted set similarity. For descriptions and titles, use token-based TF-IDF similarity in the first version. Systematics should compare normalized codes and known parent/child prefixes rather than relying only on exact string equality.
+For keyword-like fields, use normalized tokens and inverse-document-frequency weighting so that rare, informative terms count more than common terms. For multi-value fields, use weighted Jaccard similarity. For descriptions and titles, use token-based TF-IDF cosine similarity in the first version. Systematics are tokenized in the baseline; explicit parent/child code relationships can be added after inspecting the full set of actual values.
 
-Apply a small same-media-type ranking bonus after content similarity. Keep this bonus small enough that a strong cross-media match can beat a weak same-media match. Do not assign a media-type bonus to unknown media types.
+The current prototype adds a same-media-type bonus of 0.06 after content similarity and uses a provisional minimum content score of 0.04. These are experimental defaults, not tuned values. Keep the bonus small enough that a strong cross-media match can beat a weak same-media match. Do not assign a media-type bonus to unknown media types.
 
 The engine should expose both the content score and the final ranking score. This makes ranking decisions inspectable and tunable.
 
@@ -100,8 +100,7 @@ Keep embeddings optional and separate from the baseline:
 
 ## Data quality dependencies
 
-The full catalog import must be checked before implementation is finalized. In particular:
-- verify how often Inhaltstext and Zusammenfassung des Inhalts are actually populated;
+The first complete snapshot provides useful initial coverage figures: 5,505 records have subjects, 745 have interests, and raw detail fields include 1,024 Inhaltstext values plus 29 Zusammenfassung des Inhalts values. The previous snapshot's normalized description count was zero, so the extractor mapping must be verified in the next full import before relying on descriptions.
 - inspect the remaining unclassified media records;
 - verify the consistency of subjects, interests, and systematics;
 - preserve original LITTERAre fields so future ranking improvements do not require scraping again.
