@@ -302,6 +302,10 @@ async function sample(query: string, limit: number) {
     records: books.map(book => ({
       id: book.id,
       mediaType: book.mediaType,
+      resource: book.resource,
+      catalogMediaType: firstField(book.fields, "Medientyp"),
+      carrierType: book.carrierType,
+      contentType: book.contentType,
       hasIsbn: Boolean(book.isbn),
       hasPublisher: Boolean(book.publisher),
       hasCover: Boolean(book.cover),
