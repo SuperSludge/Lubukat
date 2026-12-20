@@ -89,6 +89,56 @@ function detailFields($: cheerio.CheerioAPI) {
   return [...new Map(fields.map(f => [`${f.label}|${f.value}`, f])).values()];
 }
 
+function detailDiagnostics($: cheerio.CheerioAPI) {
+  const bibliographicLabels = /^(ISBN(?:\s*13)?|Autor(?:en)?|Verfasser(?:in)?|Herausgeber|Mitwirkende|Verlag|Erscheinungsjahr|Jahr|Medienart|Medientyp|Systematik|Signatur|Schlagwort(?:e)?|Beschreibung|Inhalt|Reihe|Sprache|Umfang|Zielgruppe|Format|Titel)\s*:?$/i;
+  const labelNodes: { label: string; tag: string; className: string | null; parentTag: string; parentClass: string | null; adjacentText: string[] }[] = [];
+  $("body *").each((_, el) => {
+    if (labelNodes.length >= 60) return;
+    const node = $(el);
+    if (node.children().length > 0) return;
+    const label = clean(node.text());
+    if (!bibliographicLabels.test(label)) return;
+    const parent = node.parent();
+    const adjacentText = [
+      clean(node.next().text()),
+      clean(parent.children().not(node).text())
+    ].filter(Boolean).map(value => value.slice(0, 180));
+    labelNodes.push({
+      label,
+      tag: el.tagName.toLowerCase(),
+      className: node.attr("class") ?? null,
+      parentTag: (parent.get(0)?.tagName ?? "").toLowerCase(),
+      parentClass: parent.attr("class") ?? null,
+      adjacentText
+    });
+  });
+
+  const containerCounts = new Map<string, number>();
+  $("main, article, #content, #main, .node, .content, [class*='detail'], [class*='record']").each((_, el) => {
+    const node = $(el);
+    const key = el.tagName.toLowerCase() + "#" + (node.attr("id") ?? "") + "." + (node.attr("class") ?? "").trim().replace(/\s+/g, ".");
+    containerCounts.set(key, (containerCounts.get(key) ?? 0) + 1);
+  });
+
+  return {
+    headings: $("h1,h2,h3,h4").map((_, el) => ({
+      tag: el.tagName.toLowerCase(),
+      className: $(el).attr("class") ?? null,
+      text: clean($(el).text()).slice(0, 160)
+    })).get().slice(0, 30),
+    candidateContainers: [...containerCounts.entries()].slice(0, 40).map(([selector, count]) => ({ selector, count })),
+    bibliographicLabelNodes: labelNodes,
+    images: $("img[src]").map((_, el) => ({
+      alt: ($(el).attr("alt") ?? "").slice(0, 120),
+      className: $(el).attr("class") ?? null,
+      srcPath: (() => {
+        try { return new URL($(el).attr("src")!, BASE).pathname; }
+        catch { return null; }
+      })()
+    })).get().slice(0, 20)
+  };
+}
+
 async function readDetail(book: BookLink) {
   const response = await getHtml(book.url);
   const $ = cheerio.load(response.html);
@@ -101,7 +151,8 @@ async function readDetail(book: BookLink) {
     isbn: text.match(/ISBN(?:13)?\s*([0-9Xx-]{10,17})/)?.[1] ?? null,
     fields: detailFields($),
     images: [...new Set($("img[src]").map((_, el) => absolute($(el).attr("src")!)).get())].slice(0, 10),
-    textLength: text.length
+    textLength: text.length,
+    diagnostics: detailDiagnostics($)
   };
 }
 
