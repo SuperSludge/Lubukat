@@ -401,6 +401,7 @@ async function catalogFull() {
   const detailDelayMs = 250;
   const concurrency = 4;
   const linksById = new Map<string, BookLink>();
+  const listingStartedAt = Date.now();
   let advertisedCount: string | null = null;
 
   console.log(JSON.stringify({ phase: "listing-pages", pageCount, pageDelayMs }));
@@ -419,7 +420,18 @@ async function catalogFull() {
       if (id && title && !linksById.has(id)) linksById.set(id, { id, url: absolute(href), title });
     });
     if ((pageIndex + 1) % 25 === 0 || pageIndex === pageCount - 1) {
-      console.log(JSON.stringify({ phase: "listing-progress", pagesFetched: pageIndex + 1, uniqueRecords: linksById.size }));
+      const elapsedSeconds = Math.round((Date.now() - listingStartedAt) / 1000);
+      const pagesPerSecond = (pageIndex + 1) / Math.max(elapsedSeconds, 1);
+      const remainingPages = pageCount - pageIndex - 1;
+      console.log(JSON.stringify({
+        phase: "listing-progress",
+        pagesFetched: pageIndex + 1,
+        totalPages: pageCount,
+        percent: Number(((pageIndex + 1) / pageCount * 100).toFixed(1)),
+        uniqueRecords: linksById.size,
+        elapsedSeconds,
+        estimatedRemainingSeconds: Math.round(remainingPages / Math.max(pagesPerSecond, 0.001))
+      }));
     }
     if (pageIndex + 1 < pageCount) await new Promise(resolve => setTimeout(resolve, pageDelayMs));
   }
@@ -434,6 +446,7 @@ async function catalogFull() {
   const failures: Array<{ id: string; error: string }> = [];
   let nextIndex = 0;
   let completed = 0;
+  const detailStartedAt = Date.now();
 
   const worker = async () => {
     while (true) {
@@ -486,7 +499,20 @@ async function catalogFull() {
       } finally {
         completed++;
         if (completed % 250 === 0 || completed === links.length) {
-          console.log(JSON.stringify({ phase: "detail-progress", completed, total: links.length, failures: failures.length }));
+          const elapsedSeconds = Math.round((Date.now() - detailStartedAt) / 1000);
+          const recordsPerSecond = completed / Math.max(elapsedSeconds, 1);
+          const remainingRecords = links.length - completed;
+          console.log(JSON.stringify({
+            phase: "detail-progress",
+            completed,
+            total: links.length,
+            percent: Number((completed / links.length * 100).toFixed(1)),
+            successful: completed - failures.length,
+            failures: failures.length,
+            elapsedSeconds,
+            recordsPerSecond: Number(recordsPerSecond.toFixed(2)),
+            estimatedRemainingSeconds: Math.round(remainingRecords / Math.max(recordsPerSecond, 0.001))
+          }));
         }
         await new Promise(resolve => setTimeout(resolve, detailDelayMs));
       }
