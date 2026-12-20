@@ -35,5 +35,7 @@ jobs:
       - run: npm run typecheck
       - name: Inspect search page
         run: npm run inspect
-      - name: Extract sample books
+      - name: Extract sample books by search term
         run: npm run sample -- "${{ inputs.query }}" "${{ inputs.limit }}"
+      - name: Sample first, middle and last catalog pages
+        run: npm run catalog-sample -- "0,252,504" "2"
