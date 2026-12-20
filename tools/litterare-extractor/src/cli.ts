@@ -145,6 +145,7 @@ function classifyMedia(resource: string | null, systematik: string | null) {
   const classify = (raw: string | null) => {
     const value = (raw ?? "").toLocaleLowerCase("de");
     if (!value) return null;
+    if (/\btonie\b/.test(value)) return "Tonie";
     if (/hörbuch|hoerbuch|\bhb\b/.test(value)) return "Hörbuch";
     if (/e-book|ebook|\be-?book\b/.test(value)) return "E-Book";
     if (/zeitschrift|magazin|\bzs\b/.test(value)) return "Zeitschrift";
