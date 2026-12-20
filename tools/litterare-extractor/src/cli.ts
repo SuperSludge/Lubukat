@@ -196,21 +196,30 @@ async function sample(query: string, limit: number) {
 }
 
 
-async function catalogSample(limit: number) {
-  // The unfiltered search page lists the complete catalog (currently 7,571 records).
-  const page = await getHtml(SEARCH);
-  const $ = cheerio.load(page.html);
+async function catalogSample(pageIndexes: number[], limitPerPage: number) {
   const seen = new Set<string>();
   const links: BookLink[] = [];
-  $('a[href*="/litterare/manDetail/"]').each((_, el) => {
-    if (links.length >= limit) return;
-    const href = $(el).attr("href") ?? "";
-    const id = href.match(/\/litterare\/manDetail\/(\d+)/)?.[1];
-    const title = clean($(el).text());
-    if (!id || !title || seen.has(id)) return;
-    seen.add(id);
-    links.push({ id, url: absolute(href), title });
-  });
+  const pageReports: Array<{ page: number; found: number }> = [];
+
+  for (const pageIndex of pageIndexes) {
+    const url = new URL(SEARCH);
+    url.searchParams.set("page", String(pageIndex));
+    const page = await getHtml(url.toString());
+    const $ = cheerio.load(page.html);
+    let found = 0;
+    $('a[href*="/litterare/manDetail/"]').each((_, el) => {
+      if (found >= limitPerPage) return;
+      const href = $(el).attr("href") ?? "";
+      const id = href.match(/\/litterare\/manDetail\/(\d+)/)?.[1];
+      const title = clean($(el).text());
+      if (!id || !title || seen.has(id)) return;
+      seen.add(id);
+      found++;
+      links.push({ id, url: absolute(href), title });
+    });
+    pageReports.push({ page: pageIndex, found });
+    await new Promise(resolve => setTimeout(resolve, 350));
+  }
 
   const books = [];
   for (const book of links) {
@@ -219,7 +228,7 @@ async function catalogSample(limit: number) {
   }
   console.log(JSON.stringify({
     mode: "unfiltered-catalog-sample",
-    catalogResultCount: clean($("body").text()).match(/Ergebnisse\s+\d+\s*-\s*\d+\s+von\s+[\d.]+/)?.[0] ?? null,
+    pages: pageReports,
     extracted: books.length,
     books
   }, null, 2));
@@ -229,8 +238,11 @@ async function main() {
   const [command = "inspect", query = "Internet", rawLimit = "3"] = process.argv.slice(2);
   if (command === "inspect") return inspect();
   if (command === "sample") return sample(query, Math.max(1, Math.min(10, Number(rawLimit) || 3)));
-  if (command === "catalog-sample") return catalogSample(Math.max(1, Math.min(10, Number(query) || 5)));
-  throw new Error("Commands: inspect | sample [query] [limit] | catalog-sample [limit]");
+  if (command === "catalog-sample") {
+    const pages = query.split(",").map(value => Number(value.trim())).filter(value => Number.isInteger(value) && value >= 0 && value <= 504);
+    return catalogSample(pages.length ? pages : [0, 252, 504], Math.max(1, Math.min(5, Number(rawLimit) || 2)));
+  }
+  throw new Error("Commands: inspect | sample [query] [limit] | catalog-sample [pageIndexes] [limitPerPage]");
 }
 
 main().catch(error => {
