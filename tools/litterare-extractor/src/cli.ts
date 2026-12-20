@@ -179,6 +179,57 @@ async function readDetail(book: BookLink) {
   };
 }
 
+async function inspectDetail(id: string) {
+  const url = absolute(`/litterare/manDetail/${id}`);
+  const page = await getHtml(url);
+  const $ = cheerio.load(page.html);
+  const labels = $(".lre_name_column").toArray().map((el) => {
+    const label = $(el);
+    const row = label.closest(".row");
+    return {
+      label: clean(label.text()),
+      labelClass: label.attr("class") ?? "",
+      parentTag: label.parent().prop("tagName")?.toString() ?? "",
+      parentClass: label.parent().attr("class") ?? "",
+      rowClass: row.attr("class") ?? "",
+      rowChildren: row.children().toArray().map(child => ({
+        tag: $(child).prop("tagName")?.toString() ?? "",
+        className: $(child).attr("class") ?? "",
+        text: clean($(child).text()).slice(0, 240)
+      }))
+    };
+  });
+  const namedValues = $(".lre_name_value, .lre_name_value_name").toArray().map(el => ({
+    className: $(el).attr("class") ?? "",
+    text: clean($(el).text()).slice(0, 240)
+  }));
+  const semantic = $("dt, dd, th, td, h1, h2, h3, h4").toArray().map(el => ({
+    tag: $(el).prop("tagName")?.toString() ?? "",
+    className: $(el).attr("class") ?? "",
+    text: clean($(el).text()).slice(0, 160)
+  })).filter(item => item.text);
+  console.log(JSON.stringify({
+    id,
+    url: page.url,
+    title: clean($("h1.page-title").first().text()),
+    htmlLength: page.html.length,
+    selectorCounts: {
+      lreNameColumn: $(".lre_name_column").length,
+      lreNameValue: $(".lre_name_value").length,
+      lreNameValueName: $(".lre_name_value_name").length,
+      rows: $(".row").length,
+      tables: $("table").length,
+      dt: $("dt").length,
+      dd: $("dd").length,
+      th: $("th").length,
+      td: $("td").length
+    },
+    labels,
+    namedValues,
+    semantic
+  }, null, 2));
+}
+
 async function inspect() {
   const page = await getHtml(SEARCH);
   const $ = cheerio.load(page.html);
@@ -284,6 +335,7 @@ async function catalogSample(pageIndexes: number[], limitPerPage: number) {
 async function main() {
   const [command = "inspect", query = "Internet", rawLimit = "3"] = process.argv.slice(2);
   if (command === "inspect") return inspect();
+  if (command === "inspect-detail") return inspectDetail(query);
   if (command === "sample") return sample(query, Math.max(1, Math.min(10, Number(rawLimit) || 3)));
   if (command === "catalog-sample") {
     const pages = query.split(",").map(value => Number(value.trim())).filter(value => Number.isInteger(value) && value >= 0 && value <= 504);
