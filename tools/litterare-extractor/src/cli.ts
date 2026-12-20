@@ -272,6 +272,9 @@ async function catalogSample(pageIndexes: number[], limitPerPage: number) {
       hasIsbn: Boolean(book.isbn),
       hasPublisher: Boolean(book.publisher),
       hasCover: Boolean(book.cover),
+      hasAuthor: Boolean(book.author),
+      hasDescription: Boolean(book.description),
+      hasSystematik: Boolean(book.systematik),
       fieldCount: book.fields.length,
       fieldLabels: [...new Set(book.fields.map(field => field.label))]
     }))
