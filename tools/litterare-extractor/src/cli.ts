@@ -7,7 +7,7 @@ const UA = "LuderaCatalogResearch/0.1 (public catalog sample)";
 type BookLink = { id: string; url: string; title: string };
 type CatalogField = { label: string; value: string };
 
-const clean = (s: string) => s.replace(/\\s+/g, " ").trim();
+const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 const absolute = (href: string) => new URL(href, BASE).toString();
 
 async function getHtml(url: string, init?: RequestInit) {
@@ -61,13 +61,13 @@ async function searchBooks(query: string, limit: number) {
 
   const $ = cheerio.load(result.html);
   const text = clean($("body").text());
-  const count = text.match(/Ergebnisse\\s+\\d+\\s*-\\s*\\d+\\s+von\\s+[\\d.]+/)?.[0] ?? null;
+  const count = text.match(/Ergebnisse\s+\d+\s*-\s*\d+\s+von\s+[\d.]+/)?.[0] ?? null;
   const seen = new Set<string>();
   const books: BookLink[] = [];
   $('a[href*="/litterare/manDetail/"]').each((_, el) => {
     if (books.length >= limit) return;
     const href = $(el).attr("href") ?? "";
-    const id = href.match(/\\/litterare\\/manDetail\\/(\\d+)/)?.[1];
+    const id = href.match(/\/litterare\/manDetail\/(\d+)/)?.[1];
     const title = clean($(el).text());
     if (!id || !title || seen.has(id)) return;
     seen.add(id);
@@ -85,13 +85,13 @@ function detailFields($: cheerio.CheerioAPI): CatalogField[] {
   const fields: CatalogField[] = [];
   $(".lre_manifestation_detail_library .row, main#main .row").each((_, row) => {
     const columns = $(row).children().filter((__, child) => {
-      const classes = ($(child).attr("class") ?? "").split(/\\s+/);
+      const classes = ($(child).attr("class") ?? "").split(/\s+/);
       return classes.some(name => name.startsWith("col"));
     });
     if (columns.length < 2) return;
 
     const labelColumn = columns.filter((__, child) =>
-      ($(child).attr("class") ?? "").split(/\\s+/).includes("lre_name_column")
+      ($(child).attr("class") ?? "").split(/\s+/).includes("lre_name_column")
     ).first();
     if (!labelColumn.length) return;
 
@@ -114,19 +114,19 @@ function firstField(fields: CatalogField[], ...labels: string[]) {
 function classifyMedia(systematik: string | null) {
   if (!systematik) return null;
   const value = systematik.toLocaleLowerCase("de");
-  if (/hörbuch|hoerbuch|\\bhb\\b/.test(value)) return "Hörbuch";
-  if (/e-book|ebook|\\be-?book\\b/.test(value)) return "E-Book";
-  if (/zeitschrift|magazin|\\bzs\\b/.test(value)) return "Zeitschrift";
-  if (/\\bdvd\\b|blu.?ray|film/.test(value)) return "Film";
-  if (/\\bcd\\b|tonträger|musik/.test(value)) return "Audio";
-  if (/\\b(j|k|jd)\\b|kinderbuch/.test(value)) return "Buch";
+  if (/hörbuch|hoerbuch|\bhb\b/.test(value)) return "Hörbuch";
+  if (/e-book|ebook|\be-?book\b/.test(value)) return "E-Book";
+  if (/zeitschrift|magazin|\bzs\b/.test(value)) return "Zeitschrift";
+  if (/\bdvd\b|blu.?ray|film/.test(value)) return "Film";
+  if (/\bcd\b|tonträger|musik/.test(value)) return "Audio";
+  if (/\b(j|k|jd)\b|kinderbuch/.test(value)) return "Buch";
   return null;
 }
 
 function readCover($: cheerio.CheerioAPI) {
   const candidates = $('img[alt="Titelbild"][src]').toArray()
     .map(el => $(el).attr("src") ?? "")
-    .filter(src => src && !/NO_IMAGE/i.test(src) && /\\/image\\//i.test(src));
+    .filter(src => src && !/NO_IMAGE/i.test(src) && /\/image\//i.test(src));
   return candidates.length ? absolute(candidates[0]) : null;
 }
 
@@ -136,7 +136,7 @@ async function readDetail(book: BookLink) {
   const fields = detailFields($);
   const systematik = firstField(fields, "Systematik");
   const isbn = firstField(fields, "ISBN13", "ISBN") ??
-    clean($("body").text()).match(/ISBN(?:13)?\\s*([0-9Xx-]{10,17})/)?.[1] ?? null;
+    clean($("body").text()).match(/ISBN(?:13)?\s*([0-9Xx-]{10,17})/)?.[1] ?? null;
   const title = clean($("h1.page-title").first().text()) || book.title;
 
   return {
@@ -165,7 +165,7 @@ async function inspect() {
     url: page.url,
     title: $("title").first().text().trim(),
     searchForm: { action: form.action, method: form.method, fieldNames: [...form.fields.keys()] },
-    resultCount: clean($("body").text()).match(/Ergebnisse\\s+\\d+\\s*-\\s*\\d+\\s+von\\s+[\\d.]+/)?.[0] ?? null,
+    resultCount: clean($("body").text()).match(/Ergebnisse\s+\d+\s*-\s*\d+\s+von\s+[\d.]+/)?.[0] ?? null,
     detailLinks: $('a[href*="/litterare/manDetail/"]').length,
     paginationLinks: $('a[href*="page="]').map((_, el) => ({ text: clean($(el).text()), href: $(el).attr("href") })).get(),
     htmlLength: page.html.length
