@@ -155,26 +155,31 @@ function contributorsFrom(fields: CatalogField[]): CatalogContributor[] {
   return roles.flatMap(role => allFields(fields, role).map(name => ({ role, name })));
 }
 
-function classifyMedia(resource: string | null, systematik: string | null) {
+function classifyMedia(
+  resource: string | null,
+  systematik: string | null,
+  carrierType: string | null,
+  contentType: string | null,
+  catalogMediaType: string | null
+) {
   const classify = (raw: string | null) => {
     const value = (raw ?? "").toLocaleLowerCase("de");
     if (!value) return null;
     if (/\btonie\b/.test(value)) return "Tonie";
-    if (/^software$/.test(value)) return "Software";
-    if (/^karte$/.test(value)) return "Karte";
-    if (/^sonstige$/.test(value)) return "Sonstiges";
-    if (/hörbuch|hoerbuch|\bhb\b/.test(value)) return "Hörbuch";
-    if (/e-book|ebook|\be-?book\b/.test(value)) return "E-Book";
+    if (/hörbuch|hoerbuch|\bhb\b|gesprochenes wort/.test(value)) return "Hörbuch";
+    if (/e-book|ebook|online-ressource/.test(value)) return "E-Book";
     if (/zeitschrift|magazin|\bzs\b/.test(value)) return "Zeitschrift";
-    if (/\bdvd\b|blu.?ray|film/.test(value)) return "Film";
-    if (/\bcd\b|tonträger|musik/.test(value)) return "Audio";
-    if (/^buch$/.test(value) || /\b(j|k|jd)\b|kinderbuch/.test(value)) return "Buch";
+    if (/\bdvd\b|blu.?ray|film|videodisk/.test(value)) return "Film";
+    if (/\bcd\b|tonträger|musik|audiodisk/.test(value)) return "Audio";
+    if (/software|computerdisk|cd-rom/.test(value)) return "Software";
+    if (/\bkarte\b|kartograf|landkarte/.test(value)) return "Karte";
+    if (/\bbuch\b|\b(j|k|jd)\b|kinderbuch|\bband\b/.test(value)) return "Buch";
+    if (/\bspiel(e)?\b/.test(value)) return "Spiel";
     return null;
   };
-  // Explicit resource is authoritative when understood; classification is fallback.
-  return classify(resource) ?? classify(systematik);
+  return classify(resource) ?? classify(catalogMediaType) ??
+    classify(carrierType) ?? classify(contentType) ?? classify(systematik);
 }
-
 function readCover($: cheerio.CheerioAPI) {
   const candidates = $('img[alt="Titelbild"][src]').toArray()
     .map(el => $(el).attr("src") ?? "")
@@ -200,7 +205,13 @@ async function readDetail(book: BookLink) {
     url: response.url,
     title,
     catalogTitle: firstField(fields, "Titel"),
-    mediaType: classifyMedia(resource, systematik),
+    mediaType: classifyMedia(
+            resource,
+            systematik,
+            firstField(fields, "Datenträgertyp"),
+            firstField(fields, "Inhaltstyp"),
+            firstField(fields, "Medientyp")
+          ),
     resource,
     systematik,
     author,
@@ -502,7 +513,7 @@ async function catalogFull() {
           listPrice: firstField(fields, "Listenpreis"),
           rating: firstField(fields, "Bewertung"),
           antolin: firstField(fields, "Antolin"),
-          description: firstField(fields, "Zusammenfassung des Inhalts", "Inhalt", "Zusammenfassung", "Beschreibung", "Abstract", "Annotation", "Kurzbeschreibung"),
+          description: firstField(fields, "Zusammenfassung des Inhalts", "Inhaltstext", "Inhalt", "Zusammenfassung", "Beschreibung", "Abstract", "Annotation", "Kurzbeschreibung"),
           fields,
           cover: readCover($),
           holdings: [],
@@ -547,6 +558,15 @@ async function catalogFull() {
     failedRecords: failures.length,
     duplicateIds: links.length - new Set(links.map(book => book.id)).size,
     mediaTypes: countBy(books, book => book.mediaType ?? "Unbekannt"),
+    unclassifiedRecords: books.filter(book => !book.mediaType).map(book => ({
+      id: book.id, title: book.title, resource: book.resource, systematik: book.systematik,
+      carrierType: book.carrierType, contentType: book.contentType,
+      catalogMediaType: firstField(book.fields, "Medientyp"), fields: book.fields
+    })),
+    objectCarrierRecords: books.filter(book => book.carrierType === "Gegenstand").map(book => ({
+      id: book.id, title: book.title, resource: book.resource, systematik: book.systematik,
+      mediaType: book.mediaType, contentType: book.contentType, fields: book.fields
+    })),
     resources: countBy(books, book => book.resource ?? "(leer)"),
     systematics: countBy(books, book => book.systematik ?? "(leer)"),
     carrierTypes: countBy(books, book => book.carrierType ?? "(leer)"),
