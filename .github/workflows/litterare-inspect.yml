@@ -44,5 +44,5 @@ jobs:
         run: npx tsx src/cli.ts inspect-detail 6710
       - name: Extract sample books by search term
         run: npm run sample -- "${{ inputs.query || 'Internet' }}" "${{ inputs.limit || '3' }}"
-      - name: Sample first, middle and last catalog pages
-        run: npm run catalog-sample -- "0,252,504" "2"
+      - name: Sample catalog across the full pagination range
+        run: npm run catalog-sample -- "0,25,50,75,100,125,150,175,200,225,252,275,300,325,350,375,400,425,450,475,504" "3"
