@@ -5,8 +5,9 @@ const SEARCH = new URL("/litterare/simple_search", BASE).toString();
 const UA = "LuderaCatalogResearch/0.1 (public catalog sample)";
 
 type BookLink = { id: string; url: string; title: string };
+type CatalogField = { label: string; value: string };
 
-const clean = (s: string) => s.replace(/\s+/g, " ").trim();
+const clean = (s: string) => s.replace(/\\s+/g, " ").trim();
 const absolute = (href: string) => new URL(href, BASE).toString();
 
 async function getHtml(url: string, init?: RequestInit) {
@@ -60,13 +61,13 @@ async function searchBooks(query: string, limit: number) {
 
   const $ = cheerio.load(result.html);
   const text = clean($("body").text());
-  const count = text.match(/Ergebnisse\s+\d+\s*-\s*\d+\s+von\s+[\d.]+/)?.[0] ?? null;
+  const count = text.match(/Ergebnisse\\s+\\d+\\s*-\\s*\\d+\\s+von\\s+[\\d.]+/)?.[0] ?? null;
   const seen = new Set<string>();
   const books: BookLink[] = [];
   $('a[href*="/litterare/manDetail/"]').each((_, el) => {
     if (books.length >= limit) return;
     const href = $(el).attr("href") ?? "";
-    const id = href.match(/\/litterare\/manDetail\/(\d+)/)?.[1];
+    const id = href.match(/\\/litterare\\/manDetail\\/(\\d+)/)?.[1];
     const title = clean($(el).text());
     if (!id || !title || seen.has(id)) return;
     seen.add(id);
@@ -75,84 +76,84 @@ async function searchBooks(query: string, limit: number) {
   return { books, count, url: result.url };
 }
 
-function detailFields($: cheerio.CheerioAPI) {
-  const fields: { label: string; value: string }[] = [];
-  const add = (label: string, value: string) => {
-    label = clean(label); value = clean(value);
-    if (label && value && label !== value) fields.push({ label, value });
-  };
-  $("dt").each((_, el) => add($(el).text(), $(el).next("dd").text()));
-  $("tr").each((_, el) => {
-    const cells = $(el).children("th,td");
-    if (cells.length > 1) add(cells.first().text(), cells.slice(1).text());
+/**
+ * LITTERAre stores bibliographic metadata in Bootstrap rows. The label is
+ * normally a .lre_name_column and its value is a sibling column in the same row.
+ * Some rows (e.g. the compact title) are headings and intentionally have no value.
+ */
+function detailFields($: cheerio.CheerioAPI): CatalogField[] {
+  const fields: CatalogField[] = [];
+  $(".lre_manifestation_detail_library .row, main#main .row").each((_, row) => {
+    const columns = $(row).children().filter((__, child) => {
+      const classes = ($(child).attr("class") ?? "").split(/\\s+/);
+      return classes.some(name => name.startsWith("col"));
+    });
+    if (columns.length < 2) return;
+
+    const labelColumn = columns.filter((__, child) =>
+      ($(child).attr("class") ?? "").split(/\\s+/).includes("lre_name_column")
+    ).first();
+    if (!labelColumn.length) return;
+
+    const label = clean(labelColumn.text()).replace(/:$/, "");
+    const value = clean(columns.not(labelColumn).map((__, child) => $(child).text()).get().join(" "));
+    if (!label || !value || label === value) return;
+    fields.push({ label, value });
   });
-  return [...new Map(fields.map(f => [`${f.label}|${f.value}`, f])).values()];
+
+  return [...new Map(fields.map(field => [
+    `${field.label.toLocaleLowerCase("de")}| ${field.value}`, field
+  ])).values()];
 }
 
-function detailDiagnostics($: cheerio.CheerioAPI) {
-  const bibliographicLabels = /^(ISBN(?:\s*13)?|Autor(?:en)?|Verfasser(?:in)?|Herausgeber|Mitwirkende|Verlag|Erscheinungsjahr|Jahr|Medienart|Medientyp|Systematik|Signatur|Schlagwort(?:e)?|Beschreibung|Inhalt|Reihe|Sprache|Umfang|Zielgruppe|Format|Titel)\s*:?$/i;
-  const labelNodes: { label: string; tag: string; className: string | null; parentTag: string; parentClass: string | null; adjacentText: string[] }[] = [];
-  $("body *").each((_, el) => {
-    if (labelNodes.length >= 60) return;
-    const node = $(el);
-    if (node.children().length > 0) return;
-    const label = clean(node.text());
-    if (!bibliographicLabels.test(label)) return;
-    const parent = node.parent();
-    const adjacentText = [
-      clean(node.next().text()),
-      clean(parent.children().not(node).text())
-    ].filter(Boolean).map(value => value.slice(0, 180));
-    labelNodes.push({
-      label,
-      tag: el.tagName.toLowerCase(),
-      className: node.attr("class") ?? null,
-      parentTag: (parent.get(0)?.tagName ?? "").toLowerCase(),
-      parentClass: parent.attr("class") ?? null,
-      adjacentText
-    });
-  });
+function firstField(fields: CatalogField[], ...labels: string[]) {
+  const wanted = labels.map(label => label.toLocaleLowerCase("de"));
+  return fields.find(field => wanted.includes(field.label.toLocaleLowerCase("de")) && field.value)?.value ?? null;
+}
 
-  const containerCounts = new Map<string, number>();
-  $("main, article, #content, #main, .node, .content, [class*='detail'], [class*='record']").each((_, el) => {
-    const node = $(el);
-    const key = el.tagName.toLowerCase() + "#" + (node.attr("id") ?? "") + "." + (node.attr("class") ?? "").trim().replace(/\s+/g, ".");
-    containerCounts.set(key, (containerCounts.get(key) ?? 0) + 1);
-  });
+function classifyMedia(systematik: string | null) {
+  if (!systematik) return null;
+  const value = systematik.toLocaleLowerCase("de");
+  if (/hörbuch|hoerbuch|\\bhb\\b/.test(value)) return "Hörbuch";
+  if (/e-book|ebook|\\be-?book\\b/.test(value)) return "E-Book";
+  if (/zeitschrift|magazin|\\bzs\\b/.test(value)) return "Zeitschrift";
+  if (/\\bdvd\\b|blu.?ray|film/.test(value)) return "Film";
+  if (/\\bcd\\b|tonträger|musik/.test(value)) return "Audio";
+  if (/\\b(j|k|jd)\\b|kinderbuch/.test(value)) return "Buch";
+  return null;
+}
 
-  return {
-    headings: $("h1,h2,h3,h4").map((_, el) => ({
-      tag: el.tagName.toLowerCase(),
-      className: $(el).attr("class") ?? null,
-      text: clean($(el).text()).slice(0, 160)
-    })).get().slice(0, 30),
-    candidateContainers: [...containerCounts.entries()].slice(0, 40).map(([selector, count]) => ({ selector, count })),
-    bibliographicLabelNodes: labelNodes,
-    images: $("img[src]").map((_, el) => ({
-      alt: ($(el).attr("alt") ?? "").slice(0, 120),
-      className: $(el).attr("class") ?? null,
-      srcPath: (() => {
-        try { return new URL($(el).attr("src")!, BASE).pathname; }
-        catch { return null; }
-      })()
-    })).get().slice(0, 20)
-  };
+function readCover($: cheerio.CheerioAPI) {
+  const candidates = $('img[alt="Titelbild"][src]').toArray()
+    .map(el => $(el).attr("src") ?? "")
+    .filter(src => src && !/NO_IMAGE/i.test(src) && /\\/image\\//i.test(src));
+  return candidates.length ? absolute(candidates[0]) : null;
 }
 
 async function readDetail(book: BookLink) {
   const response = await getHtml(book.url);
   const $ = cheerio.load(response.html);
-  const text = clean($("body").text());
+  const fields = detailFields($);
+  const systematik = firstField(fields, "Systematik");
+  const isbn = firstField(fields, "ISBN13", "ISBN") ??
+    clean($("body").text()).match(/ISBN(?:13)?\\s*([0-9Xx-]{10,17})/)?.[1] ?? null;
+  const title = clean($("h1.page-title").first().text()) || book.title;
+
   return {
     id: book.id,
     url: response.url,
-    title: clean($("h1").first().text()) || book.title,
-    availability: text.match(/Nicht verfügbar|Verfügbar|Entliehen/i)?.[0] ?? null,
-    isbn: text.match(/ISBN(?:13)?\s*([0-9Xx-]{10,17})/)?.[1] ?? null,
-    fields: detailFields($),
-    images: [...new Set($("img[src]").map((_, el) => absolute($(el).attr("src")!)).get())].slice(0, 10),
-    textLength: text.length,
-    diagnostics: detailDiagnostics($)
+    title,
+    catalogTitle: firstField(fields, "Titel"),
+    mediaType: classifyMedia(systematik),
+    systematik,
+    isbn,
+    publisher: firstField(fields, "Verlag"),
+    fields,
+    cover: readCover($),
+    // Availability belongs to individual copies. It is deliberately not
+    // inferred from arbitrary page text; copy-row parsing is a separate step.
+    holdings: [],
+    availability: null
   };
 }
 
@@ -164,7 +165,7 @@ async function inspect() {
     url: page.url,
     title: $("title").first().text().trim(),
     searchForm: { action: form.action, method: form.method, fieldNames: [...form.fields.keys()] },
-    resultCount: clean($("body").text()).match(/Ergebnisse\s+\d+\s*-\s*\d+\s+von\s+[\d.]+/)?.[0] ?? null,
+    resultCount: clean($("body").text()).match(/Ergebnisse\\s+\\d+\\s*-\\s*\\d+\\s+von\\s+[\\d.]+/)?.[0] ?? null,
     detailLinks: $('a[href*="/litterare/manDetail/"]').length,
     paginationLinks: $('a[href*="page="]').map((_, el) => ({ text: clean($(el).text()), href: $(el).attr("href") })).get(),
     htmlLength: page.html.length
@@ -179,7 +180,13 @@ async function sample(query: string, limit: number) {
     books.push(await readDetail(book));
     await new Promise(resolve => setTimeout(resolve, 350));
   }
-  console.log(JSON.stringify({ query, resultCount: result.count, searchUrl: result.url, extracted: books.length, books }, null, 2));
+  console.log(JSON.stringify({
+    query,
+    resultCount: result.count,
+    searchUrl: result.url,
+    extracted: books.length,
+    books
+  }, null, 2));
 }
 
 async function main() {
