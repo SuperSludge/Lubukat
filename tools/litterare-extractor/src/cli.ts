@@ -83,34 +83,34 @@ async function searchBooks(query: string, limit: number) {
  */
 function detailFields($: cheerio.CheerioAPI): CatalogField[] {
   const fields: CatalogField[] = [];
+  const add = (labelText: string, valueText: string) => {
+    const label = clean(labelText).replace(/:$/, "");
+    const value = clean(valueText);
+    if (!label || !value || label === value) return;
+    fields.push({ label, value });
+  };
 
-  // Use the label element as the anchor instead of assuming a fixed Bootstrap
-  // column layout. LITTERAre uses more than one row/value structure.
+  // Standard bibliographic rows: label in .lre_name_column, value in .lre_value.
   $(".lre_name_column").each((_, labelElement) => {
     const labelColumn = $(labelElement);
     const row = labelColumn.closest(".row");
     if (!row.length) return;
-
-    const label = clean(labelColumn.text()).replace(/:$/, "");
+    const label = clean(labelColumn.text());
     if (!label) return;
 
-    // Publisher and some other metadata values use this dedicated class.
-    const namedValue = row.find(".lre_name_value_name").first();
-    let value = namedValue.length
-      ? clean(namedValue.text())
-      : "";
+    // The value column is explicitly marked .lre_value. Its class often starts
+    // with "lre_value", not "col", so selecting by Bootstrap prefix loses it.
+    const valueColumn = row.children(".lre_value").first();
+    if (valueColumn.length) add(label, valueColumn.text());
+  });
 
-    if (!value) {
-      const columns = row.children().filter((__, child) => {
-        const classes = ($(child).attr("class") ?? "").split(/\\s+/);
-        return classes.some(name => name.startsWith("col"));
-      });
-      const valueColumns = columns.filter((__, child) => child !== labelElement);
-      value = clean(valueColumns.map((__, child) => $(child).text()).get().join(" "));
-    }
-
-    if (!value || label === value) return;
-    fields.push({ label, value });
+  // Linked entities (authors, illustrators, publishers, etc.) use a different
+  // structure: .lre_name_value_name + .lre_value inside a .row.lre_name_value.
+  $(".row.lre_name_value").each((_, rowElement) => {
+    const row = $(rowElement);
+    const label = row.children(".lre_name_value_name").first();
+    const value = row.children(".lre_value").first();
+    if (label.length && value.length) add(label.text(), value.text());
   });
 
   return [...new Map(fields.map(field => [
