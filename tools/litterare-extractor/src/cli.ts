@@ -179,6 +179,14 @@ async function inspect() {
   console.log(JSON.stringify(report, null, 2));
 }
 
+function countBy<T>(items: T[], keySelector: (item: T) => string) {
+  return items.reduce<Record<string, number>>((counts, item) => {
+    const key = keySelector(item);
+    counts[key] = (counts[key] ?? 0) + 1;
+    return counts;
+  }, {});
+}
+
 async function sample(query: string, limit: number) {
   const result = await searchBooks(query, limit);
   const books = [];
@@ -189,9 +197,16 @@ async function sample(query: string, limit: number) {
   console.log(JSON.stringify({
     query,
     resultCount: result.count,
-    searchUrl: result.url,
     extracted: books.length,
-    books
+    mediaTypes: countBy(books, book => book.mediaType ?? "Unbekannt"),
+    records: books.map(book => ({
+      id: book.id,
+      mediaType: book.mediaType,
+      hasIsbn: Boolean(book.isbn),
+      hasPublisher: Boolean(book.publisher),
+      hasCover: Boolean(book.cover),
+      fieldCount: book.fields.length
+    }))
   }, null, 2));
 }
 
@@ -230,7 +245,15 @@ async function catalogSample(pageIndexes: number[], limitPerPage: number) {
     mode: "unfiltered-catalog-sample",
     pages: pageReports,
     extracted: books.length,
-    books
+    mediaTypes: countBy(books, book => book.mediaType ?? "Unbekannt"),
+    records: books.map(book => ({
+      id: book.id,
+      mediaType: book.mediaType,
+      hasIsbn: Boolean(book.isbn),
+      hasPublisher: Boolean(book.publisher),
+      hasCover: Boolean(book.cover),
+      fieldCount: book.fields.length
+    }))
   }, null, 2));
 }
 
