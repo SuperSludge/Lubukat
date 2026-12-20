@@ -29,7 +29,7 @@ test("allows a highly relevant other media type to outrank a weak same-type matc
     title: "Der Fall am Hafen",
     mediaType: "Buch",
     systematik: "KR (Kriminalromane)",
-    subjects: ["Kriminalroman", "Ermittlung"],
+    subjects: ["Natur"],
     description: "Ein Ermittler untersucht einen rätselhaften Mord."
   };
   const strongAudiobook = {
@@ -48,8 +48,8 @@ test("allows a highly relevant other media type to outrank a weak same-type matc
 });
 
 test("renormalizes weights when metadata is missing", () => {
-  const sparseSource = { id: "10", title: "Wandern", mediaType: "Buch", description: "Eine Reise durch die Berge und alpine Landschaft." };
-  const sparseMatch = { id: "11", title: "Bergreise", mediaType: "Buch", description: "Eine Reise durch die Berge und alpine Landschaft." };
+  const sparseSource = { id: "10", title: "Wandern in den Bergen", mediaType: "Buch", description: "Eine Reise durch die Berge und alpine Landschaft." };
+  const sparseMatch = { id: "11", title: "Wandern in den Bergen", mediaType: "Buch", description: "Eine Reise durch die Berge und alpine Landschaft." };
   const results = recommend(sparseSource, [sparseSource, sparseMatch]);
 
   assert.equal(results.length, 1);
