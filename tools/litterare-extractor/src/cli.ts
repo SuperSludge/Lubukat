@@ -111,15 +111,17 @@ function firstField(fields: CatalogField[], ...labels: string[]) {
   return fields.find(field => wanted.includes(field.label.toLocaleLowerCase("de")) && field.value)?.value ?? null;
 }
 
-function classifyMedia(systematik: string | null) {
-  if (!systematik) return null;
-  const value = systematik.toLocaleLowerCase("de");
+function classifyMedia(resource: string | null, systematik: string | null) {
+  // "Ressource" is the catalog's explicit media type; use the classification
+  // code only as a fallback because many codes describe subject/genre, not media.
+  const value = (resource ?? systematik ?? "").toLocaleLowerCase("de");
+  if (!value) return null;
   if (/hörbuch|hoerbuch|\bhb\b/.test(value)) return "Hörbuch";
   if (/e-book|ebook|\be-?book\b/.test(value)) return "E-Book";
   if (/zeitschrift|magazin|\bzs\b/.test(value)) return "Zeitschrift";
   if (/\bdvd\b|blu.?ray|film/.test(value)) return "Film";
   if (/\bcd\b|tonträger|musik/.test(value)) return "Audio";
-  if (/\b(j|k|jd)\b|kinderbuch/.test(value)) return "Buch";
+  if (/\bbuch\b|\b(j|k|jd)\b|kinderbuch/.test(value)) return "Buch";
   return null;
 }
 
@@ -135,6 +137,7 @@ async function readDetail(book: BookLink) {
   const $ = cheerio.load(response.html);
   const fields = detailFields($);
   const systematik = firstField(fields, "Systematik");
+  const resource = firstField(fields, "Ressource");
   const isbn = firstField(fields, "ISBN13", "ISBN") ??
     clean($("body").text()).match(/ISBN(?:13)?\s*([0-9Xx-]{10,17})/)?.[1] ?? null;
   const title = clean($("h1.page-title").first().text()) || book.title;
@@ -144,7 +147,7 @@ async function readDetail(book: BookLink) {
     url: response.url,
     title,
     catalogTitle: firstField(fields, "Titel"),
-    mediaType: classifyMedia(systematik),
+    mediaType: classifyMedia(resource, systematik),
     systematik,
     isbn,
     publisher: firstField(fields, "Verlag"),
