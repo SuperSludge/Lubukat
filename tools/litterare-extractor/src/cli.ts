@@ -172,8 +172,10 @@ function classifyMedia(
     if (/\bdvd\b|blu.?ray|film|videodisk/.test(value)) return "Film";
     if (/\bcd\b|tonträger|musik|audiodisk/.test(value)) return "Audio";
     if (/software|computerdisk|cd-rom/.test(value)) return "Software";
+    if (/^gegenstand$/.test(value)) return "Gegenstand";
+    if (/^sonstige$/.test(value)) return "Sonstiges";
     if (/\bkarte\b|kartograf|landkarte/.test(value)) return "Karte";
-    if (/\bbuch\b|\b(j|k|jd)\b|kinderbuch|\bband\b/.test(value)) return "Buch";
+    if (/\bbuch\b|\b(j|k|jd)\b|kinderbuch/.test(value)) return "Buch";
     if (/\bspiel(e)?\b/.test(value)) return "Spiel";
     return null;
   };
