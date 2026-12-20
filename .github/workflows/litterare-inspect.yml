@@ -46,3 +46,15 @@ jobs:
         run: npm run sample -- "${{ inputs.query || 'Internet' }}" "${{ inputs.limit || '3' }}"
       - name: Sample catalog across the full pagination range
         run: npm run catalog-sample -- "0,25,50,75,100,125,150,175,200,225,252,275,300,325,350,375,400,425,450,475,504" "3"
+      - name: Search for Tonies
+        run: npm run sample -- "Tonie" "10"
+      - name: Search for DVDs
+        run: npm run sample -- "DVD" "10"
+      - name: Search for e-books
+        run: npm run sample -- "E-Book" "10"
+      - name: Search for CDs
+        run: npm run sample -- "CD" "10"
+      - name: Search for games
+        run: npm run sample -- "Spiel" "10"
+      - name: Search for magazines
+        run: npm run sample -- "Zeitschrift" "10"
