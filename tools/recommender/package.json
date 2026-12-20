@@ -1,0 +1,13 @@
+{
+  "name": "@ludera/recommender",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic content-based recommendation prototype for Ludera",
+  "scripts": {
+    "test": "node --test src/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
