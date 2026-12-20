@@ -6,6 +6,7 @@ const UA = "LuderaCatalogResearch/0.1 (public catalog sample)";
 
 type BookLink = { id: string; url: string; title: string };
 type CatalogField = { label: string; value: string };
+type CatalogContributor = { role: string; name: string };
 
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 const absolute = (href: string) => new URL(href, BASE).toString();
@@ -123,6 +124,23 @@ function firstField(fields: CatalogField[], ...labels: string[]) {
   return fields.find(field => wanted.includes(field.label.toLocaleLowerCase("de")) && field.value)?.value ?? null;
 }
 
+function allFields(fields: CatalogField[], ...labels: string[]) {
+  const wanted = labels.map(label => label.toLocaleLowerCase("de"));
+  return fields
+    .filter(field => wanted.includes(field.label.toLocaleLowerCase("de")) && field.value)
+    .map(field => field.value);
+}
+
+function contributorsFrom(fields: CatalogField[]): CatalogContributor[] {
+  const roles = [
+    "Verfasser/-in",
+    "Geistige/-r Schöpfer/-in",
+    "Illustrator/-in",
+    "Sonstige"
+  ];
+  return roles.flatMap(role => allFields(fields, role).map(name => ({ role, name })));
+}
+
 function classifyMedia(resource: string | null, systematik: string | null) {
   const classify = (raw: string | null) => {
     const value = (raw ?? "").toLocaleLowerCase("de");
@@ -155,7 +173,8 @@ async function readDetail(book: BookLink) {
   const isbn = firstField(fields, "ISBN13", "ISBN") ??
     clean($("body").text()).match(/ISBN(?:13)?\s*([0-9Xx-]{10,17})/)?.[1] ?? null;
   const title = clean($("h1.page-title").first().text()) || book.title;
-  const author = firstField(fields, "Autor", "Autoren", "Verfasser", "Verfasserin", "Verfasser/-in", "Mitwirkende", "Geistiger Schöpfer", "Urheber");
+  const contributors = contributorsFrom(fields);
+  const author = firstField(fields, "Autor", "Autoren", "Verfasser", "Verfasserin", "Verfasser/-in", "Mitwirkende", "Geistiger Schöpfer", "Geistige/-r Schöpfer/-in", "Urheber");
   const description = firstField(fields, "Inhalt", "Zusammenfassung", "Beschreibung", "Abstract", "Annotation", "Kurzbeschreibung");
 
   return {
@@ -167,9 +186,23 @@ async function readDetail(book: BookLink) {
     resource,
     systematik,
     author,
-    description,
+    contributors,
+    subjects: allFields(fields, "Schlagwörter"),
+    interests: allFields(fields, "Interessenskreise"),
     isbn,
+    isbn10: firstField(fields, "ISBN10"),
     publisher: firstField(fields, "Verlag", "Verlagsname"),
+    publicationDate: firstField(fields, "Erscheinungsdatum"),
+    publicationPlace: firstField(fields, "Erscheinungsort"),
+    language: firstField(fields, "Sprache der Expression"),
+    extent: firstField(fields, "Umfang"),
+    edition: firstField(fields, "Ausgabebezeichnung"),
+    carrierType: firstField(fields, "Datenträgertyp"),
+    contentType: firstField(fields, "Inhaltstyp"),
+    listPrice: firstField(fields, "Listenpreis"),
+    rating: firstField(fields, "Bewertung"),
+    antolin: firstField(fields, "Antolin"),
+    description,
     fields,
     cover: readCover($),
     // Availability belongs to individual copies. It is deliberately not
