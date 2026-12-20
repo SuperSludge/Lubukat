@@ -155,7 +155,7 @@ async function readDetail(book: BookLink) {
   const isbn = firstField(fields, "ISBN13", "ISBN") ??
     clean($("body").text()).match(/ISBN(?:13)?\s*([0-9Xx-]{10,17})/)?.[1] ?? null;
   const title = clean($("h1.page-title").first().text()) || book.title;
-  const author = firstField(fields, "Autor", "Autoren", "Verfasser", "Verfasserin", "Mitwirkende", "Geistiger Schöpfer", "Urheber");
+  const author = firstField(fields, "Autor", "Autoren", "Verfasser", "Verfasserin", "Verfasser/-in", "Mitwirkende", "Geistiger Schöpfer", "Urheber");
   const description = firstField(fields, "Inhalt", "Zusammenfassung", "Beschreibung", "Abstract", "Annotation", "Kurzbeschreibung");
 
   return {
@@ -169,7 +169,7 @@ async function readDetail(book: BookLink) {
     author,
     description,
     isbn,
-    publisher: firstField(fields, "Verlag"),
+    publisher: firstField(fields, "Verlag", "Verlagsname"),
     fields,
     cover: readCover($),
     // Availability belongs to individual copies. It is deliberately not
