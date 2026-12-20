@@ -493,7 +493,13 @@ async function catalogFull() {
           url: response.url,
           title,
           catalogTitle: firstField(fields, "Titel"),
-          mediaType: classifyMedia(resource, systematik),
+          mediaType: classifyMedia(
+      resource,
+      systematik,
+      firstField(fields, "Datenträgertyp"),
+      firstField(fields, "Inhaltstyp"),
+      firstField(fields, "Medientyp")
+    ),
           resource,
           systematik,
           author: firstField(fields, "Autor", "Autoren", "Verfasser", "Verfasserin", "Verfasser/-in", "Mitwirkende", "Geistiger Schöpfer", "Geistige/-r Schöpfer/-in", "Urheber"),
