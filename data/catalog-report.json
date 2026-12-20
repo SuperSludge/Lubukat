@@ -1,5 +1,5 @@
 {
-  "extractedAt": "2026-12-20T20:05:51.925Z",
+  "extractedAt": "2026-12-20T21:25:49.859Z",
   "source": "https://ludesch.litkatalog.eu",
   "expectedCatalogPages": 505,
   "advertisedCount": "Ergebnisse 1 - 15 von 7571",
@@ -9,13 +9,1814 @@
   "duplicateIds": 0,
   "mediaTypes": {
     "Buch": 6401,
-    "Hörbuch": 411,
+    "Hörbuch": 410,
     "Zeitschrift": 671,
     "Tonie": 52,
-    "Unbekannt": 5,
+    "Sonstiges": 2,
     "Film": 11,
-    "Audio": 20
+    "Software": 5,
+    "Audio": 17,
+    "Karte": 2
   },
+  "unclassifiedRecords": [],
+  "objectCarrierRecords": [
+    {
+      "id": "36190",
+      "title": "Als Ella das All eroberte",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Als Ella das All eroberte"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "9.90 €"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Als Ella das All eroberte"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Als Ella das All eroberte"
+        }
+      ]
+    },
+    {
+      "id": "37216",
+      "title": "Der Piratenschatz",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Der Piratenschatz - Paw Patrol-Rubbel"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "17.99 €"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Paw Patrol"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Der Piratenschatz"
+        },
+        {
+          "label": "Titelzusatz",
+          "value": "Paw Patrol-Rubbel"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Der Piratenschatz"
+        }
+      ]
+    },
+    {
+      "id": "35542",
+      "title": "Lieblings-Kinderlieder",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Lieblings-Kinderlieder - Schlaflieder 2"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Boxine GmbH"
+        },
+        {
+          "label": "Erscheinungsdatum",
+          "value": "2021"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Tonies"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Lieblings-Kinderlieder"
+        },
+        {
+          "label": "Titelzusatz",
+          "value": "Schlaflieder 2"
+        },
+        {
+          "label": "Anzeige bei Verleih",
+          "value": "Richtige Figur und Behälter!"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Schlaflieder 2"
+        }
+      ]
+    },
+    {
+      "id": "36191",
+      "title": "Wunderbare Welt der Dinosaurier und der Urzeit",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Wunderbare Welt der Dinosaurier und der Urzeit"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "9.90 €"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Wunderbare Welt der Dinosaurier und der Urzeit"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Wunderbare Welt der Dinosaurier und der Urzeit"
+        }
+      ]
+    },
+    {
+      "id": "37299",
+      "title": "I-Aah",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "I-Aah"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "17.99 €"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Walt Disney Records"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Winnie Puhh"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "I-Aah"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "I-Aah"
+        },
+        {
+          "label": "Verfasser/-in",
+          "value": "Disney, Walt"
+        }
+      ]
+    },
+    {
+      "id": "37169",
+      "title": "Retter im Einsatz",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Retter im Einsatz - Wieso, Weshalb, Warum Profiwissen"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "8.00 €"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Clever-Tonies"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Retter im Einsatz"
+        },
+        {
+          "label": "Titelzusatz",
+          "value": "Wieso, Weshalb, Warum Profiwissen"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Retter im Einsatz"
+        }
+      ]
+    },
+    {
+      "id": "37170",
+      "title": "Erfindungen",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Erfindungen - Wieso ,Weshalb, Warum Profiwissen"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "8.00 €"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Clever-Tonies"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Erfindungen"
+        },
+        {
+          "label": "Titelzusatz",
+          "value": "Wieso ,Weshalb, Warum Profiwissen"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Erfindungen"
+        }
+      ]
+    },
+    {
+      "id": "36195",
+      "title": "1/ Woo-Hoo! Die Suche nach Atlantis",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "1/ Woo-Hoo! Die Suche nach Atlantis"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Duck Tales"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "1/ Woo-Hoo! Die Suche nach Atlantis"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "1/ Woo-Hoo! Die Suche nach Atlantis"
+        }
+      ]
+    },
+    {
+      "id": "37168",
+      "title": "Haie, Wale und Delfine",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Haie, Wale und Delfine - Wieso,Weshalb, Warum? Profiwissen"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "8.00 €"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Clever-Tonies"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Haie, Wale und Delfine"
+        },
+        {
+          "label": "Titelzusatz",
+          "value": "Wieso,Weshalb, Warum? Profiwissen"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Haie, Wale und Delfine"
+        }
+      ]
+    },
+    {
+      "id": "36200",
+      "title": "Hot Wheels-Let`s race",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Hot Wheels-Let`s race"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Hot Wheels"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Hot Wheels-Let`s race"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Hot Wheels-Let`s race"
+        }
+      ]
+    },
+    {
+      "id": "36752",
+      "title": "Pippi Langstrumpf",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Pippi Langstrumpf - Pippi Langstrumpf geht an Bord"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Verfasser/-in",
+          "value": "Astrid Lindgren Deutsch,"
+        },
+        {
+          "label": "Erscheinungsdatum",
+          "value": "2025"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Pippi Langstrumpf"
+        },
+        {
+          "label": "Titelzusatz",
+          "value": "Pippi Langstrumpf geht an Bord"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Pippi Langstrumpf"
+        }
+      ]
+    },
+    {
+      "id": "37133",
+      "title": "Bagger Mats",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Bagger Mats - Die schönsten Fahrzeuglieder"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Bagger Mats"
+        },
+        {
+          "label": "Titelzusatz",
+          "value": "Die schönsten Fahrzeuglieder"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Bagger Mats"
+        }
+      ]
+    },
+    {
+      "id": "37134",
+      "title": "Spidey Super-Freunde",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Spidey Super-Freunde - Kobzilla"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Spidey Super-Freunde"
+        },
+        {
+          "label": "Titelzusatz",
+          "value": "Kobzilla"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Spidey Super-Freunde"
+        }
+      ]
+    },
+    {
+      "id": "37300",
+      "title": "Ferkels großes Abenteuer",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Ferkels großes Abenteuer"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "17.99 €"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Walt Disney Records"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Ferkels großes Abenteuer"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Ferkels großes Abenteuer"
+        },
+        {
+          "label": "Verfasser/-in",
+          "value": "Disney, Walt"
+        }
+      ]
+    },
+    {
+      "id": "36199",
+      "title": "Mickys total verrücktes Fußballspiel",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Mickys total verrücktes Fußballspiel"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Micky Mouse"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Mickys total verrücktes Fußballspiel"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Mickys total verrücktes Fußballspiel"
+        }
+      ]
+    },
+    {
+      "id": "35776",
+      "title": "Eingeschneit in Haus der Maus",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Eingeschneit in Haus der Maus - Mickys großes Weihnachtsfest"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "Verlag",
+          "value": "4251192140357"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Eingeschneit in Haus der Maus"
+        },
+        {
+          "label": "Titelzusatz",
+          "value": "Mickys großes Weihnachtsfest"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Eingeschneit in Haus der Maus"
+        }
+      ]
+    },
+    {
+      "id": "36197",
+      "title": "4/ Ich, einfach unverbesserlich",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "4/ Ich, einfach unverbesserlich"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Minions"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "4/ Ich, einfach unverbesserlich"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "4/ Ich, einfach unverbesserlich"
+        }
+      ]
+    },
+    {
+      "id": "36201",
+      "title": "Mission: Rettung im Wasser mit Bobby der Meeresschildkröte",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Mission: Rettung im Wasser mit Bobby der Meeresschildkröte"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Green Team"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Mission: Rettung im Wasser mit Bobby der Meeresschildkröte"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Mission: Rettung im Wasser mit Bobby der Meeresschildkröte"
+        }
+      ]
+    },
+    {
+      "id": "37132",
+      "title": "Der Grolltoll",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Der Grolltoll - Liederalbum"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Der Grolltoll"
+        },
+        {
+          "label": "Titelzusatz",
+          "value": "Liederalbum"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Der Grolltoll"
+        }
+      ]
+    },
+    {
+      "id": "37301",
+      "title": "Kleine Experten unterwegs mit der Feuerwehr",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Kleine Experten unterwegs mit der Feuerwehr - Wissen"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "17.99 €"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Kleine Experten"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Kleine Experten unterwegs mit der Feuerwehr"
+        },
+        {
+          "label": "Früherer Paralleler Titelzusatz",
+          "value": "Wissen"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Kleine Experten unterwegs mit der Feuerwehr"
+        },
+        {
+          "label": "Verfasser/-in",
+          "value": "Kleine Experten"
+        }
+      ]
+    },
+    {
+      "id": "36198",
+      "title": "Bewegungsgeschichten mit Affe Marty",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Bewegungsgeschichten mit Affe Marty"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Bewegungsgeschichten mit Affe Marty"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Bewegungsgeschichten mit Affe Marty"
+        }
+      ]
+    },
+    {
+      "id": "35778",
+      "title": "Benjamin Blümchen als Weihnachtsmann",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Benjamin Blümchen als Weihnachtsmann"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Schlagwörter",
+          "value": "Weihnachten"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Benjamin Blümchen als Weihnachtsmann"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Benjamin Blümchen als Weihnachtsmann"
+        }
+      ]
+    },
+    {
+      "id": "37298",
+      "title": "Bobo auf großer Fahrt",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Bobo auf großer Fahrt"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "17.99 €"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Bobo Siebenschläfer"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Bobo auf großer Fahrt"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Bobo auf großer Fahrt"
+        },
+        {
+          "label": "Verfasser/-in",
+          "value": "Menard, Karl"
+        }
+      ]
+    },
+    {
+      "id": "36196",
+      "title": "Kurt-Wer möchte schon ein Einhorn sein?",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Kurt-Wer möchte schon ein Einhorn sein?"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "9.90 €"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Kurt-Wer möchte schon ein Einhorn sein?"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Kurt-Wer möchte schon ein Einhorn sein?"
+        }
+      ]
+    },
+    {
+      "id": "37171",
+      "title": "Die Erde",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Die Erde - Wieso, Weshalb, Warum Profiwissen"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "8.00 €"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Clever-Tonies"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Die Erde"
+        },
+        {
+          "label": "Titelzusatz",
+          "value": "Wieso, Weshalb, Warum Profiwissen"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Die Erde"
+        }
+      ]
+    },
+    {
+      "id": "36661",
+      "title": "Benjamin Blümchen ... als Ritter",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Benjamin Blümchen ... als Ritter"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Schlagwörter",
+          "value": "Benjamin Blümchen"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Benjamin Blümchen ... als Ritter"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Benjamin Blümchen ... als Ritter"
+        }
+      ]
+    },
+    {
+      "id": "36070",
+      "title": "Furzipups",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Furzipups"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "Verfasser/-in",
+          "value": "Kai Lüftner"
+        },
+        {
+          "label": "Erscheinungsort",
+          "value": "Münster, Germany"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "Erscheinungsdatum",
+          "value": "30.03.2023"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Furzipups"
+        },
+        {
+          "label": "Verantwortlichkeitsangabe, die sich auf den Haupttitel bezieht",
+          "value": "Kai Lüftner,"
+        },
+        {
+          "label": "Anzeige bei Verleih",
+          "value": "Überprüfung ob richtige Figur in Box"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Furzipups"
+        }
+      ]
+    },
+    {
+      "id": "35779",
+      "title": "Eine Weihnachtsgeschichte",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Eine Weihnachtsgeschichte"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "9.99 €"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Eine Weihnachtsgeschichte"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Eine Weihnachtsgeschichte"
+        }
+      ]
+    },
+    {
+      "id": "36753",
+      "title": "Die Kackwurstfabrik",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Die Kackwurstfabrik"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Verfasser/-in",
+          "value": "Klett Kinderbuch Verlag"
+        },
+        {
+          "label": "Erscheinungsdatum",
+          "value": "2025"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Die Kackwurstfabrik"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Die Kackwurstfabrik"
+        }
+      ]
+    },
+    {
+      "id": "36189",
+      "title": "Leo und die Abenteuermaschine",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Leo und die Abenteuermaschine"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "9.90 €"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Leo und die Abenteuermaschine"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Leo und die Abenteuermaschine"
+        }
+      ]
+    },
+    {
+      "id": "37108",
+      "title": "Rolfs Hasengeschichte-Ich bin stark",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Rolfs Hasengeschichte-Ich bin stark"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "Verlag",
+          "value": "Tonies Gmbh"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Rolfs Hasengeschichte-Ich bin stark"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Rolfs Hasengeschichte-Ich bin stark"
+        }
+      ]
+    },
+    {
+      "id": "36194",
+      "title": "Fußball-1,2,3...Tor",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Fußball-1,2,3...Tor"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "9.90 €"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Was ist Was"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Fußball-1,2,3...Tor"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Fußball-1,2,3...Tor"
+        }
+      ]
+    },
+    {
+      "id": "36193",
+      "title": "Wie man 13 wird und überlebt",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Wie man 13 wird und überlebt"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "9.90 €"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Wie man 13 wird und überlebt"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Wie man 13 wird und überlebt"
+        }
+      ]
+    },
+    {
+      "id": "36192",
+      "title": "Der verschwundene Pokal",
+      "resource": "Tonie",
+      "systematik": "HB (Hörbuch)",
+      "mediaType": "Tonie",
+      "contentType": null,
+      "fields": [
+        {
+          "label": "Titel",
+          "value": "Der verschwundene Pokal"
+        },
+        {
+          "label": "Systematik",
+          "value": "HB (Hörbuch)"
+        },
+        {
+          "label": "Ressource",
+          "value": "Tonie"
+        },
+        {
+          "label": "Bewertung",
+          "value": "Ø 0 (0)"
+        },
+        {
+          "label": "Medientyp",
+          "value": "Audio"
+        },
+        {
+          "label": "Datenträgertyp",
+          "value": "Gegenstand"
+        },
+        {
+          "label": "Listenpreis",
+          "value": "16.99 €"
+        },
+        {
+          "label": "Verlagsname",
+          "value": "Tonies GmbH"
+        },
+        {
+          "label": "↪Enthalten in",
+          "value": "Bibi & Tina"
+        },
+        {
+          "label": "Haupttitel",
+          "value": "Der verschwundene Pokal"
+        },
+        {
+          "label": "Bevorzugter Titel",
+          "value": "Der verschwundene Pokal"
+        }
+      ]
+    }
+  ],
   "resources": {
     "Buch": 6401,
     "Hörbuch": 410,
@@ -217,11 +2018,11 @@
     "ISSN": 1
   },
   "coverage": {
-    "author": 6735,
+    "author": 6783,
     "publisher": 6575,
     "isbn": 5870,
     "subjects": 5505,
-    "description": 0,
+    "description": 744,
     "cover": 5870
   },
   "failures": []
