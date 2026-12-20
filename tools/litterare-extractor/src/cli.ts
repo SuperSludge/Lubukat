@@ -1,90 +1,144 @@
 import * as cheerio from "cheerio";
 
-const SEARCH_URL = "https://ludesch.litkatalog.eu/litterare/simple_search";
+const BASE = "https://ludesch.litkatalog.eu";
+const SEARCH = new URL("/litterare/simple_search", BASE).toString();
+const UA = "LuderaCatalogResearch/0.1 (public catalog sample)";
 
-type FormField = {
-  tag: string;
-  type: string | null;
-  name: string | null;
-  value: string | null;
-  id: string | null;
-};
+type BookLink = { id: string; url: string; title: string };
 
-async function inspectSearchPage(): Promise<void> {
-  const response = await fetch(SEARCH_URL, {
-    headers: {
-      "user-agent": "LuderaCatalogResearch/0.1 (catalog structure inspection)"
-    },
+const clean = (s: string) => s.replace(/\s+/g, " ").trim();
+const absolute = (href: string) => new URL(href, BASE).toString();
+
+async function getHtml(url: string, init?: RequestInit) {
+  const response = await fetch(url, {
+    ...init,
+    headers: { "user-agent": UA, accept: "text/html", ...init?.headers },
     signal: AbortSignal.timeout(30_000)
   });
+  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}: ${url}`);
+  return { html: await response.text(), url: response.url };
+}
 
-  if (!response.ok) {
-    throw new Error(`LITTERAre returned HTTP ${response.status} ${response.statusText}`);
+function findSearchForm($: cheerio.CheerioAPI) {
+  const formElement = $("form").toArray().find(form => $(form).find('[name="query"]').length > 0);
+  if (!formElement) throw new Error('Search form with field "query" was not found.');
+  const form = $(formElement);
+  const fields = new URLSearchParams();
+  form.find('input[type="hidden"][name], select[name]').each((_, el) => {
+    const item = $(el);
+    const name = item.attr("name");
+    if (!name) return;
+    const value = el.tagName.toLowerCase() === "select"
+      ? item.find("option:selected").attr("value") ?? item.find("option").first().attr("value") ?? ""
+      : item.attr("value") ?? "";
+    fields.set(name, value);
+  });
+  fields.set("query", "");
+  return {
+    action: absolute(form.attr("action") || "/litterare/simple_search"),
+    method: (form.attr("method") || "get").toLowerCase(),
+    fields
+  };
+}
+
+async function searchBooks(query: string, limit: number) {
+  const initial = await getHtml(SEARCH);
+  const form = findSearchForm(cheerio.load(initial.html));
+  form.fields.set("query", query);
+  let result;
+  if (form.method === "post") {
+    result = await getHtml(form.action, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: form.fields.toString()
+    });
+  } else {
+    const url = new URL(form.action);
+    for (const [key, value] of form.fields) url.searchParams.set(key, value);
+    result = await getHtml(url.toString());
   }
 
-  const html = await response.text();
-  const $ = cheerio.load(html);
+  const $ = cheerio.load(result.html);
+  const text = clean($("body").text());
+  const count = text.match(/Ergebnisse\s+\d+\s*-\s*\d+\s+von\s+[\d.]+/)?.[0] ?? null;
+  const seen = new Set<string>();
+  const books: BookLink[] = [];
+  $('a[href*="/litterare/manDetail/"]').each((_, el) => {
+    if (books.length >= limit) return;
+    const href = $(el).attr("href") ?? "";
+    const id = href.match(/\/litterare\/manDetail\/(\d+)/)?.[1];
+    const title = clean($(el).text());
+    if (!id || !title || seen.has(id)) return;
+    seen.add(id);
+    books.push({ id, url: absolute(href), title });
+  });
+  return { books, count, url: result.url };
+}
 
-  const forms = $("form").map((_, element) => {
-    const form = $(element);
-    const fields: FormField[] = form.find("input, select, textarea, button")
-      .map((__, field) => {
-        const item = $(field);
-        return {
-          tag: field.tagName.toLowerCase(),
-          type: item.attr("type") ?? null,
-          name: item.attr("name") ?? null,
-          value: item.attr("value") ?? null,
-          id: item.attr("id") ?? null
-        };
-      })
-      .get();
-
-    return {
-      action: form.attr("action") ?? null,
-      method: (form.attr("method") ?? "get").toUpperCase(),
-      id: form.attr("id") ?? null,
-      fields
-    };
-  }).get();
-
-  const links = $("a[href]").map((_, element) => {
-    const link = $(element);
-    return {
-      text: link.text().replace(/\s+/g, " ").trim().slice(0, 120),
-      href: link.attr("href") ?? ""
-    };
-  }).get();
-
-  const report = {
-    inspectedUrl: SEARCH_URL,
-    finalUrl: response.url,
-    status: response.status,
-    contentType: response.headers.get("content-type"),
-    pageTitle: $("title").first().text().trim(),
-    pageHeading: $("h1, h2").map((_, element) => $(element).text().replace(/\s+/g, " ").trim()).get(),
-    forms,
-    tables: $("table").length,
-    tableRows: $("tr").length,
-    linksCount: links.length,
-    links: links.slice(0, 150),
-    paginationCandidates: links.filter(link =>
-      /page|seite|next|weiter|\b[0-9]+\b/i.test(link.text) ||
-      /page|seite|offset|start=/i.test(link.href)
-    ),
-    htmlLength: html.length
+function detailFields($: cheerio.CheerioAPI) {
+  const fields: { label: string; value: string }[] = [];
+  const add = (label: string, value: string) => {
+    label = clean(label); value = clean(value);
+    if (label && value && label !== value) fields.push({ label, value });
   };
-
-  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  $("dt").each((_, el) => add($(el).text(), $(el).next("dd").text()));
+  $("tr").each((_, el) => {
+    const cells = $(el).children("th,td");
+    if (cells.length > 1) add(cells.first().text(), cells.slice(1).text());
+  });
+  return [...new Map(fields.map(f => [`${f.label}|${f.value}`, f])).values()];
 }
 
-const command = process.argv[2] ?? "inspect";
-
-if (command !== "inspect") {
-  throw new Error(`Unknown command: ${command}. Available command: inspect`);
+async function readDetail(book: BookLink) {
+  const response = await getHtml(book.url);
+  const $ = cheerio.load(response.html);
+  const text = clean($("body").text());
+  return {
+    id: book.id,
+    url: response.url,
+    title: clean($("h1").first().text()) || book.title,
+    availability: text.match(/Nicht verfügbar|Verfügbar|Entliehen/i)?.[0] ?? null,
+    isbn: text.match(/ISBN(?:13)?\s*([0-9Xx-]{10,17})/)?.[1] ?? null,
+    fields: detailFields($),
+    images: [...new Set($("img[src]").map((_, el) => absolute($(el).attr("src")!)).get())].slice(0, 10),
+    textLength: text.length
+  };
 }
 
-inspectSearchPage().catch(error => {
+async function inspect() {
+  const page = await getHtml(SEARCH);
+  const $ = cheerio.load(page.html);
+  const form = findSearchForm($);
+  const report = {
+    url: page.url,
+    title: $("title").first().text().trim(),
+    searchForm: { action: form.action, method: form.method, fieldNames: [...form.fields.keys()] },
+    resultCount: clean($("body").text()).match(/Ergebnisse\s+\d+\s*-\s*\d+\s+von\s+[\d.]+/)?.[0] ?? null,
+    detailLinks: $('a[href*="/litterare/manDetail/"]').length,
+    paginationLinks: $('a[href*="page="]').map((_, el) => ({ text: clean($(el).text()), href: $(el).attr("href") })).get(),
+    htmlLength: page.html.length
+  };
+  console.log(JSON.stringify(report, null, 2));
+}
+
+async function sample(query: string, limit: number) {
+  const result = await searchBooks(query, limit);
+  const books = [];
+  for (const book of result.books) {
+    books.push(await readDetail(book));
+    await new Promise(resolve => setTimeout(resolve, 350));
+  }
+  console.log(JSON.stringify({ query, resultCount: result.count, searchUrl: result.url, extracted: books.length, books }, null, 2));
+}
+
+async function main() {
+  const [command = "inspect", query = "Internet", rawLimit = "3"] = process.argv.slice(2);
+  if (command === "inspect") return inspect();
+  if (command === "sample") return sample(query, Math.max(1, Math.min(10, Number(rawLimit) || 3)));
+  throw new Error("Commands: inspect | sample [query] [limit]");
+}
+
+main().catch(error => {
   console.error(error instanceof Error ? error.stack : error);
   process.exitCode = 1;
 });
