@@ -387,7 +387,7 @@ async function getHtmlWithRetry(url: string, attempts = 4) {
       const message = error instanceof Error ? error.message : String(error);
       const retryable = /HTTP (429|500|502|503|504)|fetch failed|timeout|ECONNRESET|UND_ERR/i.test(message);
       if (!retryable || attempt === attempts) break;
-      const retryAfter = message.match(/retry.after[=: ]+(\\d+)/i)?.[1];
+      const retryAfter = message.match(/retry.after[=: ]+(\d+)/i)?.[1];
       const waitMs = retryAfter ? Number(retryAfter) * 1000 : Math.min(30_000, 1_000 * 2 ** (attempt - 1));
       await new Promise(resolve => setTimeout(resolve, waitMs));
     }
@@ -410,11 +410,11 @@ async function catalogFull() {
     const page = await getHtmlWithRetry(url.toString());
     const $ = cheerio.load(page.html);
     if (pageIndex === 0) {
-      advertisedCount = clean($("body").text()).match(/Ergebnisse\\s+\\d+\\s*-\\s*\\d+\\s+von\\s+[\\d.]+/)?.[0] ?? null;
+      advertisedCount = clean($("body").text()).match(/Ergebnisse\s+\d+\s*-\s*\d+\s+von\s+[\d.]+/)?.[0] ?? null;
     }
     $('a[href*="/litterare/manDetail/"]').each((_, el) => {
       const href = $(el).attr("href") ?? "";
-      const id = href.match(/\\/litterare\\/manDetail\\/(\\d+)/)?.[1];
+      const id = href.match(/\/litterare\/manDetail\/(\d+)/)?.[1];
       const title = clean($(el).text());
       if (id && title && !linksById.has(id)) linksById.set(id, { id, url: absolute(href), title });
     });
@@ -447,7 +447,7 @@ async function catalogFull() {
         const systematik = firstField(fields, "Systematik");
         const resource = firstField(fields, "Ressource");
         const isbn = firstField(fields, "ISBN13", "ISBN") ??
-          clean($("body").text()).match(/ISBN(?:13)?\\s*([0-9Xx-]{10,17})/)?.[1] ?? null;
+          clean($("body").text()).match(/ISBN(?:13)?\s*([0-9Xx-]{10,17})/)?.[1] ?? null;
         const title = clean($("h1.page-title").first().text()) || book.title;
         const record = {
           id: book.id,
@@ -529,8 +529,8 @@ async function catalogFull() {
     extractedAt: summary.extractedAt,
     total: books.length,
     books
-  }, null, 2) + "\\n", "utf8");
-  await writeFile(resolve(outputDir, "catalog-report.json"), JSON.stringify({ ...summary, failures }, null, 2) + "\\n", "utf8");
+  }, null, 2) + "\n", "utf8");
+  await writeFile(resolve(outputDir, "catalog-report.json"), JSON.stringify({ ...summary, failures }, null, 2) + "\n", "utf8");
   console.log(JSON.stringify({ phase: "complete", ...summary, output: "data/catalog.json", report: "data/catalog-report.json" }, null, 2));
 
   if (failures.length > 0) {
