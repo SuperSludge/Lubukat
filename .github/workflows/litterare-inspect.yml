@@ -40,6 +40,8 @@ jobs:
       - run: npm run typecheck
       - name: Inspect search page
         run: npm run inspect
+      - name: Inspect one complete detail page structure
+        run: npx tsx src/cli.ts inspect-detail 6710
       - name: Extract sample books by search term
         run: npm run sample -- "${{ inputs.query || 'Internet' }}" "${{ inputs.limit || '3' }}"
       - name: Sample first, middle and last catalog pages
