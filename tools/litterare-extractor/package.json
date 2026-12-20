@@ -7,7 +7,8 @@
   "scripts": {
     "inspect": "tsx src/cli.ts inspect",
     "typecheck": "tsc --noEmit",
-    "sample": "tsx src/cli.ts sample"
+    "sample": "tsx src/cli.ts sample",
+    "catalog-sample": "tsx src/cli.ts catalog-sample"
   },
   "dependencies": {
     "cheerio": "^1.0.0"
