@@ -1,6 +1,11 @@
 name: Inspect LITTERAre catalog
 
+# TEMPORARY: Run the catalog smoke test on every push to main.
+# Remove the push trigger once the importer is stable.
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       query:
@@ -36,6 +41,6 @@ jobs:
       - name: Inspect search page
         run: npm run inspect
       - name: Extract sample books by search term
-        run: npm run sample -- "${{ inputs.query }}" "${{ inputs.limit }}"
+        run: npm run sample -- "${{ inputs.query || 'Internet' }}" "${{ inputs.limit || '3' }}"
       - name: Sample first, middle and last catalog pages
         run: npm run catalog-sample -- "0,252,504" "2"
