@@ -357,6 +357,10 @@ async function catalogSample(pageIndexes: number[], limitPerPage: number) {
     records: books.map(book => ({
       id: book.id,
       mediaType: book.mediaType,
+      resource: book.resource,
+      systematik: book.systematik,
+      carrierType: book.carrierType,
+      contentType: book.contentType,
       hasIsbn: Boolean(book.isbn),
       hasPublisher: Boolean(book.publisher),
       hasCover: Boolean(book.cover),
