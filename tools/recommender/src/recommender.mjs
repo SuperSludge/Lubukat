@@ -34,7 +34,8 @@ function values(record, field) {
 }
 
 function contributorNames(record) {
-  const names = values(record, "contributors")
+  const contributors = Array.isArray(record?.contributors) ? record.contributors : [];
+  const names = contributors
     .map(item => typeof item === "string" ? item : item?.name)
     .filter(Boolean);
   if (record?.author) names.push(String(record.author));
