@@ -155,6 +155,8 @@ async function readDetail(book: BookLink) {
   const isbn = firstField(fields, "ISBN13", "ISBN") ??
     clean($("body").text()).match(/ISBN(?:13)?\s*([0-9Xx-]{10,17})/)?.[1] ?? null;
   const title = clean($("h1.page-title").first().text()) || book.title;
+  const author = firstField(fields, "Autor", "Autoren", "Verfasser", "Verfasserin", "Mitwirkende", "Geistiger Schöpfer", "Urheber");
+  const description = firstField(fields, "Inhalt", "Zusammenfassung", "Beschreibung", "Abstract", "Annotation", "Kurzbeschreibung");
 
   return {
     id: book.id,
@@ -164,6 +166,8 @@ async function readDetail(book: BookLink) {
     mediaType: classifyMedia(resource, systematik),
     resource,
     systematik,
+    author,
+    description,
     isbn,
     publisher: firstField(fields, "Verlag"),
     fields,
@@ -217,6 +221,9 @@ async function sample(query: string, limit: number) {
       hasIsbn: Boolean(book.isbn),
       hasPublisher: Boolean(book.publisher),
       hasCover: Boolean(book.cover),
+      hasAuthor: Boolean(book.author),
+      hasDescription: Boolean(book.description),
+      hasSystematik: Boolean(book.systematik),
       fieldCount: book.fields.length,
       fieldLabels: [...new Set(book.fields.map(field => field.label))]
     }))
