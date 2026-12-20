@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import * as cheerio from "cheerio";
 
 const BASE = "https://ludesch.litkatalog.eu";
@@ -374,8 +376,171 @@ async function catalogSample(pageIndexes: number[], limitPerPage: number) {
   }, null, 2));
 }
 
+
+async function getHtmlWithRetry(url: string, attempts = 4) {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      return await getHtml(url);
+    } catch (error) {
+      lastError = error;
+      const message = error instanceof Error ? error.message : String(error);
+      const retryable = /HTTP (429|500|502|503|504)|fetch failed|timeout|ECONNRESET|UND_ERR/i.test(message);
+      if (!retryable || attempt === attempts) break;
+      const retryAfter = message.match(/retry.after[=: ]+(\\d+)/i)?.[1];
+      const waitMs = retryAfter ? Number(retryAfter) * 1000 : Math.min(30_000, 1_000 * 2 ** (attempt - 1));
+      await new Promise(resolve => setTimeout(resolve, waitMs));
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+async function catalogFull() {
+  const pageCount = 505;
+  const pageDelayMs = 200;
+  const detailDelayMs = 250;
+  const concurrency = 4;
+  const linksById = new Map<string, BookLink>();
+  let advertisedCount: string | null = null;
+
+  console.log(JSON.stringify({ phase: "listing-pages", pageCount, pageDelayMs }));
+  for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+    const url = new URL(SEARCH);
+    url.searchParams.set("page", String(pageIndex));
+    const page = await getHtmlWithRetry(url.toString());
+    const $ = cheerio.load(page.html);
+    if (pageIndex === 0) {
+      advertisedCount = clean($("body").text()).match(/Ergebnisse\\s+\\d+\\s*-\\s*\\d+\\s+von\\s+[\\d.]+/)?.[0] ?? null;
+    }
+    $('a[href*="/litterare/manDetail/"]').each((_, el) => {
+      const href = $(el).attr("href") ?? "";
+      const id = href.match(/\\/litterare\\/manDetail\\/(\\d+)/)?.[1];
+      const title = clean($(el).text());
+      if (id && title && !linksById.has(id)) linksById.set(id, { id, url: absolute(href), title });
+    });
+    if ((pageIndex + 1) % 25 === 0 || pageIndex === pageCount - 1) {
+      console.log(JSON.stringify({ phase: "listing-progress", pagesFetched: pageIndex + 1, uniqueRecords: linksById.size }));
+    }
+    if (pageIndex + 1 < pageCount) await new Promise(resolve => setTimeout(resolve, pageDelayMs));
+  }
+
+  const links = [...linksById.values()];
+  if (links.length < 7000) {
+    throw new Error(`Only ${links.length} unique catalog records found across ${pageCount} pages; refusing to write an incomplete snapshot.`);
+  }
+
+  console.log(JSON.stringify({ phase: "detail-pages", total: links.length, concurrency, detailDelayMs }));
+  const records: Array<Awaited<ReturnType<typeof readDetail>> | null> = Array(links.length).fill(null);
+  const failures: Array<{ id: string; error: string }> = [];
+  let nextIndex = 0;
+  let completed = 0;
+
+  const worker = async () => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= links.length) return;
+      const book = links[index];
+      try {
+        const response = await getHtmlWithRetry(book.url);
+        const $ = cheerio.load(response.html);
+        const fields = detailFields($);
+        const systematik = firstField(fields, "Systematik");
+        const resource = firstField(fields, "Ressource");
+        const isbn = firstField(fields, "ISBN13", "ISBN") ??
+          clean($("body").text()).match(/ISBN(?:13)?\\s*([0-9Xx-]{10,17})/)?.[1] ?? null;
+        const title = clean($("h1.page-title").first().text()) || book.title;
+        const record = {
+          id: book.id,
+          url: response.url,
+          title,
+          catalogTitle: firstField(fields, "Titel"),
+          mediaType: classifyMedia(resource, systematik),
+          resource,
+          systematik,
+          author: firstField(fields, "Autor", "Autoren", "Verfasser", "Verfasserin", "Verfasser/-in", "Mitwirkende", "Geistiger Schöpfer", "Geistige/-r Schöpfer/-in", "Urheber"),
+          contributors: contributorsFrom(fields),
+          subjects: allFields(fields, "Schlagwörter"),
+          interests: allFields(fields, "Interessenskreise"),
+          isbn,
+          isbn10: firstField(fields, "ISBN10"),
+          publisher: firstField(fields, "Verlag", "Verlagsname"),
+          publicationDate: firstField(fields, "Erscheinungsdatum"),
+          publicationPlace: firstField(fields, "Erscheinungsort"),
+          language: firstField(fields, "Sprache der Expression"),
+          extent: firstField(fields, "Umfang"),
+          edition: firstField(fields, "Ausgabebezeichnung"),
+          carrierType: firstField(fields, "Datenträgertyp"),
+          contentType: firstField(fields, "Inhaltstyp"),
+          listPrice: firstField(fields, "Listenpreis"),
+          rating: firstField(fields, "Bewertung"),
+          antolin: firstField(fields, "Antolin"),
+          description: firstField(fields, "Inhalt", "Zusammenfassung", "Beschreibung", "Abstract", "Annotation", "Kurzbeschreibung"),
+          fields,
+          cover: readCover($),
+          holdings: [],
+          availability: null
+        };
+        records[index] = record;
+      } catch (error) {
+        failures.push({ id: book.id, error: error instanceof Error ? error.message : String(error) });
+      } finally {
+        completed++;
+        if (completed % 250 === 0 || completed === links.length) {
+          console.log(JSON.stringify({ phase: "detail-progress", completed, total: links.length, failures: failures.length }));
+        }
+        await new Promise(resolve => setTimeout(resolve, detailDelayMs));
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: concurrency }, () => worker()));
+
+  const books = records.filter((record): record is NonNullable<typeof record> => record !== null);
+  const fieldLabelCounts = countBy(books.flatMap(book => book.fields.map(field => field.label)), label => label);
+  const summary = {
+    extractedAt: new Date().toISOString(),
+    source: BASE,
+    expectedCatalogPages: pageCount,
+    advertisedCount,
+    listingRecords: links.length,
+    extractedRecords: books.length,
+    failedRecords: failures.length,
+    duplicateIds: links.length - new Set(links.map(book => book.id)).size,
+    mediaTypes: countBy(books, book => book.mediaType ?? "Unbekannt"),
+    resources: countBy(books, book => book.resource ?? "(leer)"),
+    systematics: countBy(books, book => book.systematik ?? "(leer)"),
+    carrierTypes: countBy(books, book => book.carrierType ?? "(leer)"),
+    contentTypes: countBy(books, book => book.contentType ?? "(leer)"),
+    fieldLabelCounts,
+    coverage: {
+      author: books.filter(book => book.author || book.contributors.length).length,
+      publisher: books.filter(book => book.publisher).length,
+      isbn: books.filter(book => book.isbn).length,
+      subjects: books.filter(book => book.subjects.length).length,
+      description: books.filter(book => book.description).length,
+      cover: books.filter(book => book.cover).length
+    }
+  };
+
+  const outputDir = resolve(process.cwd(), "../../data");
+  await mkdir(outputDir, { recursive: true });
+  await writeFile(resolve(outputDir, "catalog.json"), JSON.stringify({
+    schemaVersion: 1,
+    source: BASE,
+    extractedAt: summary.extractedAt,
+    total: books.length,
+    books
+  }, null, 2) + "\\n", "utf8");
+  await writeFile(resolve(outputDir, "catalog-report.json"), JSON.stringify({ ...summary, failures }, null, 2) + "\\n", "utf8");
+  console.log(JSON.stringify({ phase: "complete", ...summary, output: "data/catalog.json", report: "data/catalog-report.json" }, null, 2));
+
+  if (failures.length > 0) {
+    throw new Error(`Catalog extract completed with ${failures.length} failed detail pages. Snapshot and report were written; inspect data/catalog-report.json before publishing.`);
+  }
+}
+
 async function main() {
   const [command = "inspect", query = "Internet", rawLimit = "3"] = process.argv.slice(2);
+  if (command === "catalog-full") return catalogFull();
   if (command === "inspect") return inspect();
   if (command === "inspect-detail") return inspectDetail(query);
   if (command === "sample") return sample(query, Math.max(1, Math.min(10, Number(rawLimit) || 3)));
@@ -383,7 +548,7 @@ async function main() {
     const pages = query.split(",").map(value => Number(value.trim())).filter(value => Number.isInteger(value) && value >= 0 && value <= 504);
     return catalogSample(pages.length ? pages : [0, 252, 504], Math.max(1, Math.min(5, Number(rawLimit) || 2)));
   }
-  throw new Error("Commands: inspect | sample [query] [limit] | catalog-sample [pageIndexes] [limitPerPage]");
+  throw new Error("Commands: inspect | sample [query] [limit] | catalog-sample [pageIndexes] [limitPerPage] | catalog-full");
 }
 
 main().catch(error => {
