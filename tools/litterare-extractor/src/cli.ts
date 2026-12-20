@@ -83,26 +83,38 @@ async function searchBooks(query: string, limit: number) {
  */
 function detailFields($: cheerio.CheerioAPI): CatalogField[] {
   const fields: CatalogField[] = [];
-  $(".lre_manifestation_detail_library .row, main#main .row").each((_, row) => {
-    const columns = $(row).children().filter((__, child) => {
-      const classes = ($(child).attr("class") ?? "").split(/\s+/);
-      return classes.some(name => name.startsWith("col"));
-    });
-    if (columns.length < 2) return;
 
-    const labelColumn = columns.filter((__, child) =>
-      ($(child).attr("class") ?? "").split(/\s+/).includes("lre_name_column")
-    ).first();
-    if (!labelColumn.length) return;
+  // Use the label element as the anchor instead of assuming a fixed Bootstrap
+  // column layout. LITTERAre uses more than one row/value structure.
+  $(".lre_name_column").each((_, labelElement) => {
+    const labelColumn = $(labelElement);
+    const row = labelColumn.closest(".row");
+    if (!row.length) return;
 
     const label = clean(labelColumn.text()).replace(/:$/, "");
-    const value = clean(columns.not(labelColumn).map((__, child) => $(child).text()).get().join(" "));
-    if (!label || !value || label === value) return;
+    if (!label) return;
+
+    // Publisher and some other metadata values use this dedicated class.
+    const namedValue = row.find(".lre_name_value_name").first();
+    let value = namedValue.length
+      ? clean(namedValue.text())
+      : "";
+
+    if (!value) {
+      const columns = row.children().filter((__, child) => {
+        const classes = ($(child).attr("class") ?? "").split(/\\s+/);
+        return classes.some(name => name.startsWith("col"));
+      });
+      const valueColumns = columns.filter((__, child) => child !== labelElement);
+      value = clean(valueColumns.map((__, child) => $(child).text()).get().join(" "));
+    }
+
+    if (!value || label === value) return;
     fields.push({ label, value });
   });
 
   return [...new Map(fields.map(field => [
-    `${field.label.toLocaleLowerCase("de")}| ${field.value}`, field
+    `${field.label.toLocaleLowerCase("de")}|${field.value}`, field
   ])).values()];
 }
 
@@ -205,7 +217,7 @@ async function sample(query: string, limit: number) {
       hasIsbn: Boolean(book.isbn),
       hasPublisher: Boolean(book.publisher),
       hasCover: Boolean(book.cover),
-      fieldCount: book.fields.length
+      fieldCount: book.fields.length,\n      fieldLabels: [...new Set(book.fields.map(field => field.label))]
     }))
   }, null, 2));
 }
@@ -252,7 +264,7 @@ async function catalogSample(pageIndexes: number[], limitPerPage: number) {
       hasIsbn: Boolean(book.isbn),
       hasPublisher: Boolean(book.publisher),
       hasCover: Boolean(book.cover),
-      fieldCount: book.fields.length
+      fieldCount: book.fields.length,\n      fieldLabels: [...new Set(book.fields.map(field => field.label))]
     }))
   }, null, 2));
 }
