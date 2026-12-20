@@ -19,7 +19,7 @@ async function inspectSearchPage(): Promise<void> {
   });
 
   if (!response.ok) {
-    throw new Error(`LITTERAre returned HTTP ${response.status} ${response.statusText}`);
+    throw new Error(\`LITTERAre returned HTTP \${response.status} \${response.statusText}\`);
   }
 
   const html = await response.text();
@@ -51,7 +51,7 @@ async function inspectSearchPage(): Promise<void> {
   const links = $("a[href]").map((_, element) => {
     const link = $(element);
     return {
-      text: link.text().replace(/\\s+/g, " ").trim().slice(0, 120),
+      text: link.text().replace(/\s+/g, " ").trim().slice(0, 120),
       href: link.attr("href") ?? ""
     };
   }).get();
@@ -62,7 +62,7 @@ async function inspectSearchPage(): Promise<void> {
     status: response.status,
     contentType: response.headers.get("content-type"),
     pageTitle: $("title").first().text().trim(),
-    pageHeading: $("h1, h2").map((_, element) => $(element).text().replace(/\\s+/g, " ").trim()).get(),
+    pageHeading: $("h1, h2").map((_, element) => $(element).text().replace(/\s+/g, " ").trim()).get(),
     forms,
     tables: $("table").length,
     tableRows: $("tr").length,
@@ -75,13 +75,13 @@ async function inspectSearchPage(): Promise<void> {
     htmlLength: html.length
   };
 
-  process.stdout.write(`${JSON.stringify(report, null, 2)}\\n`);
+  process.stdout.write(\`\${JSON.stringify(report, null, 2)}\n\`);
 }
 
 const command = process.argv[2] ?? "inspect";
 
 if (command !== "inspect") {
-  throw new Error(`Unknown command: ${command}. Available command: inspect`);
+  throw new Error(\`Unknown command: \${command}. Available command: inspect\`);
 }
 
 inspectSearchPage().catch(error => {
