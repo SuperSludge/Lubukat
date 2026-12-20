@@ -73,3 +73,15 @@ test("returns match reasons and component scores for inspection", () => {
   assert.ok(result.reasons.some(reason => reason.type === "shared_subject" && reason.value === "alpen"));
   assert.ok(result.reasons.some(reason => reason.type === "same_media_type"));
 });
+
+test("uses contributor objects from the catalog schema", () => {
+  const match = {
+    id: "12",
+    title: "Ein anderes Thema",
+    mediaType: "Buch",
+    contributors: [{ role: "Illustrator/-in", name: "Anna Beispiel" }]
+  };
+  const [result] = recommend(source, [source, match]);
+  assert.ok(result);
+  assert.ok(result.reasons.some(reason => reason.type === "shared_contributor" && reason.value === "anna beispiel"));
+});
