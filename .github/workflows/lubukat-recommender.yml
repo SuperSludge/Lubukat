@@ -76,10 +76,12 @@ jobs:
         run: |
           count=0
           for file in ../../data/recommendation-sql/*-stage-recommendations.sql; do
+            [ -f "$file" ] || continue
             npx wrangler d1 execute lubukat --remote --file "$file" >/dev/null
             count=$((count + 1))
             if [ $((count % 25)) -eq 0 ]; then echo "Loaded $count recommendation chunks"; fi
           done
+          test "$count" -gt 0
           echo "Loaded $count recommendation chunks."
 
       - name: Atomically activate recommendations
