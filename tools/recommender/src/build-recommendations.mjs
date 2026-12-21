@@ -62,10 +62,9 @@ if (statements.length === 0) {
 for (let start = 0; start < statements.length; start += batchSize) {
   const chunk = statements.slice(start, start + batchSize);
   const file = `${String(Math.floor(start / batchSize) + 1).padStart(3, "0")}-stage-recommendations.sql`;
-  await writeFile(`${outputDir}/${file}`, ["BEGIN TRANSACTION;", ...chunk, "COMMIT;"].join("\n") + "\n");
+  await writeFile(`${outputDir}/${file}`, chunk.join("\n") + "\n");
 }
 const activate = [
-  "BEGIN TRANSACTION;",
   `INSERT INTO catalog_import_guard (batch_id, valid)
    SELECT ${sql(batchId)}, CASE WHEN
      (SELECT COUNT(*) FROM recommendations_staging WHERE batch_id = ${sql(batchId)} AND library_id = 'ludesch') = ${statements.length}
@@ -77,7 +76,6 @@ const activate = [
    FROM recommendations_staging WHERE batch_id = ${sql(batchId)} AND library_id = 'ludesch';`,
   `DELETE FROM recommendations_staging WHERE batch_id = ${sql(batchId)};`,
   `DELETE FROM catalog_import_guard WHERE batch_id = ${sql(batchId)};`,
-  "COMMIT;"
 ].join("\n") + "\n";
 await writeFile(`${outputDir}/activate.sql`, activate);
 console.log(JSON.stringify({ batchId, catalogItems: records.length, recommendationRows: statements.length, stageChunks: Math.ceil(statements.length / batchSize), activationFile: `${outputDir}/activate.sql` }, null, 2));
