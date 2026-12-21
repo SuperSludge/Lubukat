@@ -109,7 +109,7 @@ import { CatalogApiService, CatalogItem, GoogleBooksSuggestion, Recommendation }
               <p>{{suggestion.authors.join(', ') || 'Autor:in unbekannt'}}<span *ngIf="suggestion.publishedDate"> · {{suggestion.publishedDate}}</span></p>
               <p class="description" *ngIf="suggestion.description">{{shortDescription(suggestion.description)}}</p>
               <div class="author-catalog">
-                <strong>Weitere Bücher dieses Autors im Litera-Katalog</strong>
+                <strong>Bücher dieser Autor:innen im Litera-Katalog</strong>
                 <ul *ngIf="suggestion.authorsInCatalog.length">
                   <li *ngFor="let book of suggestion.authorsInCatalog">
                     <a *ngIf="book.catalogUrl" [href]="book.catalogUrl" target="_blank" rel="noopener noreferrer">
@@ -119,7 +119,7 @@ import { CatalogApiService, CatalogItem, GoogleBooksSuggestion, Recommendation }
                     <small>{{book.author}}<span *ngIf="book.mediaType"> · {{book.mediaType}}</span></small>
                   </li>
                 </ul>
-                <p *ngIf="!suggestion.authorsInCatalog.length">Keine weiteren Titel dieses Autors im Katalog gefunden.</p>
+                <p *ngIf="!suggestion.authorsInCatalog.length">Keine Titel dieser Autor:innen im Katalog gefunden.</p>
               </div>
               <a *ngIf="suggestion.infoLink" class="google-link" [href]="suggestion.infoLink"
                 target="_blank" rel="noopener noreferrer">Bei Google Books ansehen ↗</a>
