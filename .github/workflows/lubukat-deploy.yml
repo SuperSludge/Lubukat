@@ -68,7 +68,7 @@ jobs:
           echo "api_url=$api_url" >> "$GITHUB_OUTPUT"
           echo "Deployed API: $api_url"
 
-      - name: Install frontend dependencies
+      - name: Check frontend dependency vulnerabilities\n        working-directory: apps/web\n        run: npm audit --audit-level=high\n\n      - name: Install frontend dependencies
         working-directory: apps/web
         run: npm install --no-audit --no-fund
 
