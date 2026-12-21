@@ -1,4 +1,4 @@
-# Ludera – Architekturentscheidung (PoC)
+# Lubukat – Architekturentscheidung (PoC)
 
 ## Ziel
 
