@@ -115,13 +115,23 @@ async function findGoogleVolume(
   if (title && author) queries.push(`intitle:${title} inauthor:${author}`);
   if (!queries.length && title) queries.push(title);
 
+  let successfulQueries = 0;
+  let lastError: unknown = null;
   for (const query of queries) {
     const url = new URL("https://www.googleapis.com/books/v1/volumes");
     url.searchParams.set("q", query);
     url.searchParams.set("key", apiKey);
     url.searchParams.set("maxResults", "10");
     url.searchParams.set("printType", "books");
-    const result = await googleGet<GoogleVolumesResponse>(url);
+    let result: GoogleVolumesResponse;
+    try {
+      result = await googleGet<GoogleVolumesResponse>(url);
+      successfulQueries++;
+    } catch (error) {
+      lastError = error;
+      console.warn("Google Books source lookup failed; trying the next query.", error);
+      continue;
+    }
     const candidates = result.items ?? [];
     const exact = candidates.find(volume => {
       const info = volume.volumeInfo;
@@ -137,6 +147,7 @@ async function findGoogleVolume(
     });
     if (exact) return exact;
   }
+  if (successfulQueries === 0 && lastError) throw lastError;
   return null;
 }
 
@@ -197,7 +208,7 @@ async function findCatalogMatch(
     const normalizedTitle = normalizeCatalogTitle(title);
     // Search by a distinctive title token first; punctuation in catalog titles
     // must not prevent SQL LIKE from finding the candidate row.
-    const titleNeedle = normalizedTitle.split(/\\s+/)
+    const titleNeedle = normalizedTitle.split(/\s+/)
       .filter(token => token.length >= 8)
       .sort((a, b) => b.length - a.length)[0] ?? "";
     const rows = titleNeedle
@@ -292,6 +303,8 @@ export async function getGoogleBooksRecommendations(
   if (titleTerms.length) queries.push(titleTerms.join(" "));
 
   const candidates = new Map<string, GoogleVolume>();
+  let successfulRecommendationQueries = 0;
+  let lastRecommendationError: unknown = null;
   for (const query of [...new Set(queries)]) {
     const url = new URL("https://www.googleapis.com/books/v1/volumes");
     url.searchParams.set("q", query);
@@ -300,11 +313,21 @@ export async function getGoogleBooksRecommendations(
     url.searchParams.set("printType", "books");
     url.searchParams.set("orderBy", "relevance");
     url.searchParams.set("langRestrict", "de");
-    const response = await googleGet<GoogleVolumesResponse>(url);
-    for (const volume of response.items ?? []) {
-      if (volume.id && volume.id !== sourceVolume.id) candidates.set(volume.id, volume);
+    try {
+      const response = await googleGet<GoogleVolumesResponse>(url);
+      successfulRecommendationQueries++;
+      for (const volume of response.items ?? []) {
+        if (volume.id && volume.id !== sourceVolume.id) candidates.set(volume.id, volume);
+      }
+    } catch (error) {
+      lastRecommendationError = error;
+      console.warn("Google Books recommendation query failed; continuing with remaining queries.", error);
+      continue;
     }
     if (candidates.size >= 30) break;
+  }
+  if (successfulRecommendationQueries === 0 && lastRecommendationError) {
+    throw lastRecommendationError;
   }
 
   const suggestions: GoogleBooksSuggestion[] = [];
