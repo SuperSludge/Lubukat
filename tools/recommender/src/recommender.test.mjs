@@ -70,6 +70,9 @@ test("returns match reasons and component scores for inspection", () => {
   const [result] = recommend(source, [source, match]);
 
   assert.ok(result.components.subjects > 0);
+  assert.equal(result.matchDetails.subjects.score, result.components.subjects);
+  assert.ok(result.matchDetails.subjects.sharedValues.includes("bergsteigen"));
+  assert.ok(result.matchDetails.title.sharedTermCount > 0);
   assert.ok(result.reasons.some(reason => reason.type === "shared_subject" && reason.value === "alpen"));
   assert.ok(result.reasons.some(reason => reason.type === "same_media_type"));
 });
