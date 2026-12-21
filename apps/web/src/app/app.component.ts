@@ -59,7 +59,7 @@ import { CatalogApiService, CatalogItem, GoogleBooksSuggestion, Recommendation }
           <div><p class="eyebrow">DEIN AUSGEWÄHLTES MEDIUM</p><h2>{{selected.title}}</h2>
             <p class="byline">{{selected.author}}</p><span class="pill">{{selected.mediaType || 'Medium'}}</span></div>
         </div>
-        <div class="section-heading recommendation-heading"><div><p class="eyebrow">FÜR DICH ENTDECKT</p><h2>Das könnte dir auch gefallen</h2></div></div>
+        <div class="section-heading recommendation-heading"><div><p class="eyebrow">LUBUKAT</p><h2>Unsere Empfehlungen</h2></div></div>
         <p class="hint" *ngIf="loading">Wir suchen passende Medien im Katalog …</p>
         <div class="recommendations" *ngIf="recommendations.length">
           <article class="recommendation" *ngFor="let rec of recommendations; let i = index">
@@ -98,7 +98,7 @@ import { CatalogApiService, CatalogItem, GoogleBooksSuggestion, Recommendation }
         <p class="empty" *ngIf="!loading && !recommendations.length && !error">Für dieses Medium wurden keine Empfehlungen gefunden.</p>
 
         <section class="google-section" *ngIf="googleConfigured || googleLoading || googleError || googleRecommendations.length">
-          <div class="google-heading"><div><p class="eyebrow">GOOGLE BOOKS</p><h2>Weitere Buchtipps</h2></div></div>
+          <div class="google-heading"><div><p class="eyebrow">SEPARATE EXTERNE VORSCHLÄGE</p><h2>Google-Books-Vorschläge</h2></div></div>
           <p class="hint" *ngIf="googleLoading">Google Books sucht weitere passende Bücher …</p>
           <p class="hint" *ngIf="googleError">{{googleError}}</p>
           <article class="google-card" *ngFor="let suggestion of googleRecommendations">
