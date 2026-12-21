@@ -124,7 +124,7 @@ app.get("/api/google-books/recommendations", async (c) => {
 
   try {
     const recommendations = await getGoogleBooksRecommendations(
-      c.env.DB, libraryId!, source, c.env.GOOGLE_BOOKS_API_KEY
+      source, c.env.GOOGLE_BOOKS_API_KEY
     );
     return c.json({ configured: true, recommendations });
   } catch (error) {
