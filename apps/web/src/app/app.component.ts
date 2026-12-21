@@ -6,7 +6,7 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
   selector: 'app-root',
   standalone: true,
   imports: [CommonModule],
-  styles: [`.recommendation{display:block;border-radius:8px;padding:12px 10px;margin:0 -10px;transition:background .15s ease}.recommendation:hover{background:#eeeee7}.recommendation-select{display:flex;align-items:flex-start;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.recommendation-select:focus-visible,.catalog-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.catalog-link{display:inline-block;margin:8px 0 0 31px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.catalog-link:hover{color:#284b37}`],
+  styles: [`.recommendation{display:block;border-radius:8px;padding:12px 10px;margin:0 -10px;transition:background .15s ease}.recommendation:hover{background:#eeeee7}.recommendation-select{display:flex;align-items:flex-start;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.recommendation-select:focus-visible,.catalog-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.catalog-link{display:inline-block;margin:8px 0 0 31px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.catalog-link:hover{color:#284b37}.match-details{margin:9px 0 0 31px;font-size:12px;color:#536052}.match-details summary{cursor:pointer;font-weight:650;color:#526d55}.match-list{display:grid;gap:8px;margin-top:9px}.match-row{display:grid;grid-template-columns:1fr auto;gap:3px 12px}.match-row strong{font-size:12px}.match-row small{grid-column:1/-1;color:#777;line-height:1.4}.match-track{grid-column:1/-1;height:5px;background:#e8e9e3;border-radius:8px;overflow:hidden}.match-fill{height:100%;background:#789477;border-radius:8px}`],
   template: `
     <main class="shell">
       <header class="topbar">
@@ -69,6 +69,20 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
                 <span class="pill" [class.other-type]="rec.item.mediaType !== selected.mediaType">{{rec.item.mediaType || 'Medium'}}</span>
                 <small class="reason">{{reasonText(rec)}}</small></span>
             </button>
+            <details class="match-details" *ngIf="matchFactors(rec).length">
+              <summary>Wie gut passt diese Empfehlung?</summary>
+              <div class="match-list">
+                <div class="match-row" *ngFor="let factor of matchFactors(rec)">
+                  <strong>{{factor.label}}</strong><span>{{factor.score | percent:'1.0-0'}}</span>
+                  <span class="match-track"><span class="match-fill" [style.width.%]="factor.score * 100"></span></span>
+                  <small>{{factor.overlap}}</small>
+                </div>
+                <div class="match-row" *ngIf="rec.match?.sameMediaType">
+                  <strong>Medienart</strong><span>Identisch</span>
+                  <small>Beide Medien gehören zur gleichen Medienart.</small>
+                </div>
+              </div>
+            </details>
             <a *ngIf="rec.item.catalogUrl" class="catalog-link" [href]="rec.item.catalogUrl"
               target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">
               Im Literaia-Katalog ansehen ↗
@@ -115,6 +129,23 @@ export class AppComponent {
   }
 
   reset() { this.selected = null; this.recommendations = []; this.results = []; this.error = ''; }
+
+  matchFactors(rec: Recommendation) {
+    const labels: Record<string, string> = {
+      subjects: 'Schlagwörter', systematics: 'Systematik', description: 'Beschreibung',
+      title: 'Titel', interests: 'Interessen', contributors: 'Mitwirkende'
+    };
+    return Object.entries(rec.match?.details ?? {}).map(([key, detail]) => {
+      const values = detail.sharedValues ?? [];
+      const terms = detail.sharedTerms ?? [];
+      const overlap = values.length
+        ? 'Gemeinsam: ' + values.slice(0, 5).join(', ')
+        : terms.length
+          ? 'Gemeinsame Begriffe: ' + terms.slice(0, 5).join(', ') + (detail.sharedTermCount > 5 ? ' …' : '')
+          : 'Keine gemeinsamen Begriffe';
+      return { label: labels[key] ?? key, score: detail.score, overlap };
+    }).filter(factor => Number.isFinite(factor.score));
+  }
 
   reasonText(rec: Recommendation) {
     const labels = rec.reasons.map(r => r.type === 'shared_subject' ? 'Thema: ' + r.value :
