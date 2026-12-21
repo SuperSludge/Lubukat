@@ -29,7 +29,7 @@ await mkdir(outputDir, { recursive: true });
 for (let start = 0; start < statements.length; start += batchSize) {
   const chunk = statements.slice(start, start + batchSize);
   const file = `${String(Math.floor(start / batchSize) + 1).padStart(3, "0")}-stage-catalog.sql`;
-  await writeFile(`${outputDir}/${file}`, ["BEGIN TRANSACTION;", ...chunk, "COMMIT;"].join("\\n") + "\\n");
+  await writeFile(`${outputDir}/${file}`, ["BEGIN TRANSACTION;", ...chunk, "COMMIT;"].join("\n") + "\n");
 }
 
 const activate = [
@@ -47,6 +47,6 @@ const activate = [
   `DELETE FROM catalog_items_staging WHERE batch_id = ${sql(batchId)};`,
   `DELETE FROM catalog_import_guard WHERE batch_id = ${sql(batchId)};`,
   "COMMIT;"
-].join("\\n") + "\\n";
+].join("\n") + "\n";
 await writeFile(`${outputDir}/activate.sql`, activate);
 console.log(JSON.stringify({ batchId, catalogRows: records.length, stageChunks: Math.ceil(records.length / batchSize), activationFile: `${outputDir}/activate.sql` }, null, 2));
