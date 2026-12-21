@@ -47,9 +47,9 @@ for (let i = 0; i < records.length; i++) {
   for (let rank = 0; rank < matches.length; rank++) {
     const match = matches[rank];
     statements.push(`INSERT INTO recommendations_staging
-      (batch_id, library_id, source_item_id, target_item_id, position, content_score, final_score, reasons_json)
+      (batch_id, library_id, source_item_id, target_item_id, position, content_score, final_score, reasons_json, match_json)
       VALUES (${sql(batchId)}, 'ludesch', ${sql(source.id)}, ${sql(match.item.id)}, ${rank + 1},
-      ${Number(match.contentScore)}, ${Number(match.finalScore)}, ${sql(JSON.stringify(match.reasons ?? []))});`);
+      ${Number(match.contentScore)}, ${Number(match.finalScore)}, ${sql(JSON.stringify(match.reasons ?? []))}, ${sql(JSON.stringify({ components: match.components ?? {}, details: match.matchDetails ?? {}, sameMediaType: Boolean(match.sameMediaType) }))});`);
   }
   if ((i + 1) % 500 === 0) console.log(`Scored ${i + 1}/${records.length}`);
 }
@@ -71,8 +71,8 @@ const activate = [
    THEN 1 ELSE 0 END;`,
   "DELETE FROM recommendations WHERE library_id = 'ludesch';",
   `INSERT INTO recommendations
-    (library_id, source_item_id, target_item_id, position, content_score, final_score, reasons_json)
-   SELECT library_id, source_item_id, target_item_id, position, content_score, final_score, reasons_json
+    (library_id, source_item_id, target_item_id, position, content_score, final_score, reasons_json, match_json)
+   SELECT library_id, source_item_id, target_item_id, position, content_score, final_score, reasons_json, match_json
    FROM recommendations_staging WHERE batch_id = ${sql(batchId)} AND library_id = 'ludesch';`,
   `DELETE FROM recommendations_staging WHERE batch_id = ${sql(batchId)};`,
   `DELETE FROM catalog_import_guard WHERE batch_id = ${sql(batchId)};`,
