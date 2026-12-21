@@ -1,0 +1,44 @@
+name: Ludera – validate applications
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/**"
+      - "tools/recommender/**"
+      - "tools/catalog-importer/**"
+      - ".github/workflows/ludera-validate.yml"
+  pull_request:
+    paths:
+      - "apps/**"
+      - "tools/recommender/**"
+      - "tools/catalog-importer/**"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+      - name: Test recommender
+        run: npm test
+        working-directory: tools/recommender
+      - name: Install API dependencies
+        run: npm install
+        working-directory: apps/api
+      - name: Type-check API
+        run: npm run typecheck
+        working-directory: apps/api
+      - name: Install frontend dependencies
+        run: npm install
+        working-directory: apps/web
+      - name: Build Angular
+        run: npm run build
+        working-directory: apps/web
