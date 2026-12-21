@@ -11,6 +11,13 @@ export interface GoogleBooksCatalogMatch {
   catalogUrl: string | null;
 }
 
+export interface CatalogMatchDiagnostic {
+  reason: string;
+  message: string;
+  isbnChecks: { isbn: string; matchCount: number; matches: { id: string; title: string; author: string | null; isbn: string | null }[] }[];
+  titleAuthorCheck: { title: string; authors: string[]; matchCount: number; matches: { id: string; title: string; author: string | null; isbn: string | null }[] } | null;
+}
+
 export interface GoogleBooksSuggestion {
   id: string;
   title: string;
@@ -21,6 +28,7 @@ export interface GoogleBooksSuggestion {
   infoLink: string | null;
   availability: "in_catalog" | "not_in_catalog" | "unknown";
   catalogMatch: GoogleBooksCatalogMatch | null;
+  catalogDiagnostic: CatalogMatchDiagnostic | null;
 }
 
 interface GoogleVolume {
@@ -45,6 +53,7 @@ interface CatalogRow {
   source_item_id: string;
   title: string;
   author: string | null;
+  isbn?: string | null;
   catalog_url: string | null;
 }
 
@@ -117,78 +126,114 @@ async function findCatalogMatch(
   db: D1Database,
   libraryId: string,
   volume: GoogleVolume
-): Promise<{ status: GoogleBooksSuggestion["availability"]; match: GoogleBooksCatalogMatch | null }> {
+): Promise<{
+  status: GoogleBooksSuggestion["availability"];
+  match: GoogleBooksCatalogMatch | null;
+  diagnostic: CatalogMatchDiagnostic | null;
+}> {
   const info = volume.volumeInfo;
   const identifiers = [...new Set((info?.industryIdentifiers ?? [])
     .map(item => normalizeIsbn(item.identifier ?? ""))
     .filter(value => value.length === 10 || value.length === 13))];
+  const isbnChecks: CatalogMatchDiagnostic["isbnChecks"] = [];
+  const isbnMatches = new Map<string, CatalogRow & { raw_json: string }>();
 
-  // ISBN is the strongest identifier. Normalize both sides in SQL so hyphens,
-  // spaces, an ISBN prefix and other formatting differences do not prevent a match.
   for (const isbn of identifiers) {
     const rows = await db.prepare(`
-      SELECT source_item_id, title, author, raw_json
+      SELECT source_item_id, title, author, isbn, raw_json
       FROM catalog_items
       WHERE library_id = ?
         AND REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(UPPER(isbn), '-', ''), ' ', ''), 'ISBN', ''), ':', ''), '.', '') = ?
-      LIMIT 2
-    `).bind(libraryId, isbn).all<Omit<CatalogRow, "catalog_url"> & { raw_json: string }>();
-
-    if (rows.results.length === 1) {
-      const row = rows.results[0];
-      return {
-        status: "in_catalog",
-        match: {
-          id: row.source_item_id,
-          title: row.title,
-          author: row.author,
-          catalogUrl: safeCatalogUrl(row.raw_json)
-        }
-      };
-    }
-    if (rows.results.length > 1) {
-      // Do not arbitrarily choose when the same ISBN occurs on multiple entries.
-      return { status: "unknown", match: null };
-    }
+      LIMIT 20
+    `).bind(libraryId, isbn).all<CatalogRow & { raw_json: string }>();
+    const matches = rows.results.map(row => ({
+      id: row.source_item_id, title: row.title, author: row.author, isbn: row.isbn ?? null
+    }));
+    isbnChecks.push({ isbn, matchCount: matches.length, matches });
+    for (const row of rows.results) isbnMatches.set(row.source_item_id, row);
   }
 
-  // Without an ISBN match, use exact normalized title + author as a fallback.
+  if (isbnMatches.size === 1) {
+    const row = [...isbnMatches.values()][0];
+    return {
+      status: "in_catalog",
+      match: { id: row.source_item_id, title: row.title, author: row.author, catalogUrl: safeCatalogUrl(row.raw_json) },
+      diagnostic: null
+    };
+  }
+  if (isbnMatches.size > 1) {
+    return {
+      status: "unknown", match: null,
+      diagnostic: {
+        reason: "multiple_isbn_matches",
+        message: "Die Google-ISBN(s) passen auf mehrere unterschiedliche Katalogeinträge.",
+        isbnChecks, titleAuthorCheck: null
+      }
+    };
+  }
+
   const title = info?.title?.trim();
   const authors = info?.authors ?? [];
   if (title && authors.length) {
-    const normalizedTitle = normalizeText(title);
+    const titleAuthorMatches = new Map<string, CatalogRow & { raw_json: string }>();
     for (const author of authors.slice(0, 3)) {
       const rows = await db.prepare(`
-        SELECT source_item_id, title, author, raw_json
+        SELECT source_item_id, title, author, isbn, raw_json
         FROM catalog_items
         WHERE library_id = ? AND LOWER(TRIM(title)) = ? AND LOWER(TRIM(author)) = ?
-        LIMIT 2
-      `).bind(libraryId, normalizedTitle, normalizeText(author)).all<Omit<CatalogRow, "catalog_url"> & { raw_json: string }>();
-
-      if (rows.results.length === 1) {
-        const row = rows.results[0];
-        return {
-          status: "in_catalog",
-          match: {
-            id: row.source_item_id,
-            title: row.title,
-            author: row.author,
-            catalogUrl: safeCatalogUrl(row.raw_json)
-          }
-        };
-      }
-      if (rows.results.length > 1) return { status: "unknown", match: null };
+        LIMIT 20
+      `).bind(libraryId, normalizeText(title), normalizeText(author)).all<CatalogRow & { raw_json: string }>();
+      for (const row of rows.results) titleAuthorMatches.set(row.source_item_id, row);
     }
-    return { status: identifiers.length ? "unknown" : "not_in_catalog", match: null };
+    const matches = [...titleAuthorMatches.values()].map(row => ({
+      id: row.source_item_id, title: row.title, author: row.author, isbn: row.isbn ?? null
+    }));
+    const titleAuthorCheck = { title, authors: authors.slice(0, 3), matchCount: matches.length, matches };
+
+    if (titleAuthorMatches.size === 1) {
+      const row = [...titleAuthorMatches.values()][0];
+      return {
+        status: "in_catalog",
+        match: { id: row.source_item_id, title: row.title, author: row.author, catalogUrl: safeCatalogUrl(row.raw_json) },
+        diagnostic: null
+      };
+    }
+    if (titleAuthorMatches.size > 1) {
+      return {
+        status: "unknown", match: null,
+        diagnostic: {
+          reason: "multiple_title_author_matches",
+          message: "Titel und Autor passen auf mehrere Katalogeinträge.",
+          isbnChecks, titleAuthorCheck
+        }
+      };
+    }
+    return {
+      status: identifiers.length ? "unknown" : "not_in_catalog",
+      match: null,
+      diagnostic: {
+        reason: identifiers.length ? "isbn_and_title_author_no_match" : "title_author_no_match",
+        message: identifiers.length
+          ? "Keine der von Google gelieferten ISBNs und auch Titel + Autor ergeben keinen Katalogtreffer."
+          : "Titel + Autor wurden im Katalog nicht exakt gefunden; Google liefert für diesen Vorschlag keine ISBN.",
+        isbnChecks, titleAuthorCheck
+      }
+    };
   }
 
-  return { status: "unknown", match: null };
+  return {
+    status: "unknown", match: null,
+    diagnostic: {
+      reason: "insufficient_google_metadata",
+      message: "Google Books liefert weder ausreichend ISBN-Daten noch Titel und Autor für einen zuverlässigen Abgleich.",
+      isbnChecks, titleAuthorCheck: null
+    }
+  };
 }
 
 /**
  * Finds related books through public Google Books volume searches and annotates
- * each result with a match against this library's own catalog. This uses the
- * public volumes.list endpoint, which works with an API key without user OAuth.
+ * each result with a match against this library's own catalog.
  */
 export async function getGoogleBooksRecommendations(
   db: D1Database,
@@ -250,7 +295,8 @@ export async function getGoogleBooksRecommendations(
       thumbnail: info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail ?? null,
       infoLink: info.infoLink ?? null,
       availability: catalog.status,
-      catalogMatch: catalog.match
+      catalogMatch: catalog.match,
+      catalogDiagnostic: catalog.diagnostic
     });
   }
   return suggestions;
