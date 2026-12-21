@@ -9,7 +9,7 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
   template: `
     <main class="shell">
       <header class="topbar">
-        <a class="brand" href="/" aria-label="Ludera Startseite"><span class="brand-mark">L</span><span>ludera</span></a>
+        <a class="brand" href="/" aria-label="Lubukat Startseite"><span class="brand-mark">L</span><span>lubukat</span></a>
         <span class="library-label">Bücherei Ludesch</span>
       </header>
 
@@ -68,7 +68,7 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
         </div>
         <p class="empty" *ngIf="!loading && !recommendations.length && !error">Für dieses Medium wurden keine Empfehlungen gefunden.</p>
       </section>
-      <footer>Ein Projekt für die <strong>Bücherei Ludesch</strong><span>·</span> Ludera</footer>
+      <footer>Ein Projekt für die <strong>Bücherei Ludesch</strong><span>·</span> Lubukat</footer>
     </main>
   `,
 })
