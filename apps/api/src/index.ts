@@ -123,16 +123,8 @@ app.get("/api/google-books/recommendations", async (c) => {
   }
 
   try {
-    const existing = await c.env.DB.prepare(`
-      SELECT target_item_id FROM recommendations
-      WHERE library_id = ? AND source_item_id = ?
-    `).bind(libraryId, itemId).all<{ target_item_id: string }>();
-    const excludedCatalogIds = new Set([
-      itemId,
-      ...existing.results.map(row => row.target_item_id)
-    ]);
     const recommendations = await getGoogleBooksRecommendations(
-      c.env.DB, libraryId!, source, c.env.GOOGLE_BOOKS_API_KEY, excludedCatalogIds
+      c.env.DB, libraryId!, source, c.env.GOOGLE_BOOKS_API_KEY
     );
     return c.json({ configured: true, recommendations });
   } catch (error) {
