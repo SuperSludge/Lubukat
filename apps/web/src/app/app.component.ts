@@ -6,6 +6,7 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
   selector: 'app-root',
   standalone: true,
   imports: [CommonModule],
+  styles: [`.recommendation[role="button"]{cursor:pointer;border-radius:8px;padding-left:10px;padding-right:10px;margin-left:-10px;margin-right:-10px;transition:background .15s ease}.recommendation[role="button"]:hover{background:#eeeee7}.recommendation[role="button"]:focus-visible{outline:2px solid #71896f;outline-offset:2px}`],
   template: `
     <main class="shell">
       <header class="topbar">
