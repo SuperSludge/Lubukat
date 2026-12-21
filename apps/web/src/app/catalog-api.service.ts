@@ -40,7 +40,6 @@ export interface GoogleBooksSuggestion {
   publishedDate: string | null;
   thumbnail: string | null;
   infoLink: string | null;
-  authorsInCatalog: { id: string; title: string; author: string | null; mediaType: string | null; catalogUrl: string | null }[];
 }
 export interface GoogleBooksResult {
   configured: boolean;
