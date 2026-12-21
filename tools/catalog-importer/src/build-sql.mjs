@@ -18,9 +18,9 @@ if (new Set(records.map(item => String(item.id))).size !== records.length) throw
 
 const sql = value => value == null ? "NULL" : "'" + String(value).replace(/'/g, "''") + "'";
 const json = value => JSON.stringify(value ?? []);
-const statements = records.map(item => `INSERT INTO catalog_items_staging
-  (batch_id, library_id, source_item_id, title, media_type, author, isbn, description, cover_url, subjects_json, systematik, raw_json)
-  VALUES (${sql(batchId)}, 'ludesch', ${sql(item.id)}, ${sql(String(item.title ?? item.catalogTitle).trim())},
+const statements = records.map(item => `INSERT INTO catalog_items
+  (library_id, source_item_id, title, media_type, author, isbn, description, cover_url, subjects_json, systematik, raw_json)
+  VALUES ('ludesch', ${sql(item.id)}, ${sql(String(item.title ?? item.catalogTitle).trim())},
   ${sql(item.mediaType)}, ${sql(item.author)}, ${sql(item.isbn)}, ${sql(item.description)},
   ${sql(item.cover)}, ${sql(json(item.subjects))}, ${sql(item.systematik)}, ${sql(JSON.stringify(item))});`);
 
@@ -28,7 +28,7 @@ await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
 for (let start = 0; start < statements.length; start += batchSize) {
   const chunk = statements.slice(start, start + batchSize);
-  const file = `${String(Math.floor(start / batchSize) + 1).padStart(3, "0")}-stage-catalog.sql`;
+  const file = `${String(Math.floor(start / batchSize) + 1).padStart(3, "0")}-catalog.sql`;
   await writeFile(`${outputDir}/${file}`, chunk.join("\n") + "\n");
 }
 
