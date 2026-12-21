@@ -66,7 +66,7 @@ test("excludes the selected record and same-media ISBN duplicates", () => {
 });
 
 test("returns match reasons and component scores for inspection", () => {
-  const match = { ...source, id: "2", title: "Alpenabenteuer" };
+  const match = { ...source, id: "2", title: "Abenteuer in den Alpen – Roman" };
   const [result] = recommend(source, [source, match]);
 
   assert.ok(result.components.subjects > 0);
