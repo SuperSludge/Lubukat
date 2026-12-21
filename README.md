@@ -1,8 +1,8 @@
-# Ludera
+# Lubukat
 
 **Medien entdecken aus dem Bestand der Bücherei Ludesch**
 
-Ludera ist eine Webanwendung, die Leser:innen ausgehend von einem ausgewählten Medium passende Empfehlungen aus dem Katalog ihrer Bücherei zeigt.
+Lubukat ist eine Webanwendung, die Leser:innen ausgehend von einem ausgewählten Medium passende Empfehlungen aus dem Katalog ihrer Bücherei zeigt.
 
 ## Projektstatus
 
