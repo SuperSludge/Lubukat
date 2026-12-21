@@ -11,7 +11,6 @@
     "hono": "^4.11.4"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20261220.0",
     "typescript": "^5.9.3",
     "wrangler": "^4.54.0"
   }
