@@ -52,23 +52,11 @@ jobs:
         working-directory: tools/recommender
         run: node --test
 
-      - name: Typecheck and build API
+      - name: Typecheck and validate API deployment
         working-directory: apps/api
         run: |
           npx tsc --noEmit
           npx wrangler deploy --dry-run
-
-      - name: Install frontend dependencies
-        working-directory: apps/web
-        run: npm install --no-audit --no-fund
-
-      - name: Configure frontend API URL
-        working-directory: apps/web
-        run: sed -i "s|http://localhost:8787|https://lubukat-api.<your-subdomain>.workers.dev|" src/environments/environment.ts
-
-      - name: Build Angular
-        working-directory: apps/web
-        run: npm run build
 
       - name: Deploy API
         id: api
@@ -78,13 +66,20 @@ jobs:
           api_url=$(grep -Eo 'https://[A-Za-z0-9.-]+\.workers\.dev' /tmp/worker-deploy.log | tail -1)
           test -n "$api_url" || (echo "Could not detect the deployed Worker URL." && exit 1)
           echo "api_url=$api_url" >> "$GITHUB_OUTPUT"
+          echo "Deployed API: $api_url"
 
-      - name: Configure built frontend API URL
+      - name: Install frontend dependencies
+        working-directory: apps/web
+        run: npm install --no-audit --no-fund
+
+      - name: Configure frontend API URL
         working-directory: apps/web
         run: |
-          api_url="${{ steps.api.outputs.api_url }}"
-          sed -i "s|https://lubukat-api.<your-subdomain>.workers.dev|$api_url|" src/environments/environment.ts
-          npm run build
+          sed -i "s|http://localhost:8787|${{ steps.api.outputs.api_url }}|" src/environments/environment.ts
+
+      - name: Build Angular
+        working-directory: apps/web
+        run: npm run build
 
       - name: Create Pages project if needed
         working-directory: apps/api
