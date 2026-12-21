@@ -30,6 +30,7 @@ interface GoogleVolume {
     authors?: string[];
     description?: string;
     publishedDate?: string;
+    categories?: string[];
     imageLinks?: { thumbnail?: string; smallThumbnail?: string };
     infoLink?: string;
     industryIdentifiers?: { type?: string; identifier?: string }[];
@@ -174,8 +175,9 @@ async function findCatalogMatch(
 }
 
 /**
- * Fetches Google Books' book-to-book associations and annotates each result
- * with a match against this library's own catalog.
+ * Finds related books through public Google Books volume searches and annotates
+ * each result with a match against this library's own catalog. This uses the
+ * public volumes.list endpoint, which works with an API key without user OAuth.
  */
 export async function getGoogleBooksRecommendations(
   db: D1Database,
@@ -187,18 +189,42 @@ export async function getGoogleBooksRecommendations(
   const sourceVolume = await findGoogleVolume(source, apiKey);
   if (!sourceVolume?.id) return [];
 
-  const url = new URL(`https://www.googleapis.com/books/v1/volumes/${encodeURIComponent(sourceVolume.id)}/associated`);
-  url.searchParams.set("association", "end-of-volume");
-  url.searchParams.set("locale", "de_AT");
-  url.searchParams.set("maxAllowedMaturityRating", "not-mature");
-  url.searchParams.set("key", apiKey);
-  const response = await googleGet<GoogleVolumesResponse>(url);
+  const sourceInfo = sourceVolume.volumeInfo ?? {};
+  const queries: string[] = [];
+  for (const category of (sourceInfo.categories ?? []).slice(0, 2)) {
+    const subject = category.split("/").map(part => part.trim()).filter(Boolean).pop();
+    if (subject) queries.push("subject:" + subject);
+  }
+  if (source.author?.trim()) queries.push("inauthor:" + source.author.trim());
+  const titleTerms = source.title
+    .replace(/[“”„”‘’\'":;,.!?()[\]{}]/g, " ")
+    .split(/\s+/)
+    .filter(term => term.length >= 4)
+    .slice(0, 4);
+  if (titleTerms.length) queries.push(titleTerms.join(" "));
+
+  const candidates = new Map<string, GoogleVolume>();
+  for (const query of [...new Set(queries)]) {
+    const url = new URL("https://www.googleapis.com/books/v1/volumes");
+    url.searchParams.set("q", query);
+    url.searchParams.set("key", apiKey);
+    url.searchParams.set("maxResults", "10");
+    url.searchParams.set("printType", "books");
+    url.searchParams.set("orderBy", "relevance");
+    url.searchParams.set("langRestrict", "de");
+    const response = await googleGet<GoogleVolumesResponse>(url);
+    for (const volume of response.items ?? []) {
+      if (volume.id && volume.id !== sourceVolume.id) candidates.set(volume.id, volume);
+    }
+    if (candidates.size >= 30) break;
+  }
 
   const suggestions: GoogleBooksSuggestion[] = [];
   const seen = new Set<string>();
-  for (const volume of response.items ?? []) {
+  for (const volume of candidates.values()) {
     const info = volume.volumeInfo;
     if (!volume.id || !info?.title || seen.has(volume.id)) continue;
+    if (normalizeText(info.title) === normalizeText(source.title)) continue;
     seen.add(volume.id);
 
     const catalog = await findCatalogMatch(db, libraryId, volume);
