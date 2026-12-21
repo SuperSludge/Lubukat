@@ -9,6 +9,7 @@ export interface CatalogItem {
   isbn?: string | null;
   cover?: string | null;
   description?: string | null;
+  catalogUrl?: string | null;
 }
 export interface Recommendation {
   item: CatalogItem;
