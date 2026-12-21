@@ -65,6 +65,24 @@ function normalizeText(value: string): string {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("de");
 }
 
+function normalizeCatalogTitle(value: string): string {
+  return normalizeText(value)
+    .replace(/^\\s*\\d+\\s*\\/\\s*/, "")
+    .replace(/[’‘'"`]/g, "")
+    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .trim();
+}
+
+function normalizeAuthor(value: string): string {
+  return normalizeText(value)
+    .replace(/[,;]/g, " ")
+    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .split(/\\s+/)
+    .filter(Boolean)
+    .sort()
+    .join(" ");
+}
+
 function safeCatalogUrl(rawJson: string): string | null {
   try {
     const url = (JSON.parse(rawJson) as { url?: unknown }).url;
@@ -176,14 +194,21 @@ async function findCatalogMatch(
   const authors = info?.authors ?? [];
   if (title && authors.length) {
     const titleAuthorMatches = new Map<string, CatalogRow & { raw_json: string }>();
-    for (const author of authors.slice(0, 3)) {
-      const rows = await db.prepare(`
-        SELECT source_item_id, title, author, isbn, raw_json
-        FROM catalog_items
-        WHERE library_id = ? AND LOWER(TRIM(title)) = ? AND LOWER(TRIM(author)) = ?
-        LIMIT 20
-      `).bind(libraryId, normalizeText(title), normalizeText(author)).all<CatalogRow & { raw_json: string }>();
-      for (const row of rows.results) titleAuthorMatches.set(row.source_item_id, row);
+    const normalizedTitle = normalizeCatalogTitle(title);
+    const titleNeedle = normalizedTitle.slice(0, Math.min(normalizedTitle.length, 48));
+    const rows = titleNeedle.length >= 12
+      ? await db.prepare(`
+          SELECT source_item_id, title, author, isbn, raw_json
+          FROM catalog_items
+          WHERE library_id = ? AND title LIKE ?
+          LIMIT 50
+        `).bind(libraryId, `%${titleNeedle}%`).all<CatalogRow & { raw_json: string }>()
+      : { results: [] as (CatalogRow & { raw_json: string })[] };
+    for (const row of rows.results) {
+      if (normalizeCatalogTitle(row.title) !== normalizedTitle || !row.author) continue;
+      if (authors.slice(0, 3).some(author => normalizeAuthor(row.author!) === normalizeAuthor(author))) {
+        titleAuthorMatches.set(row.source_item_id, row);
+      }
     }
     const matches = [...titleAuthorMatches.values()].map(row => ({
       id: row.source_item_id, title: row.title, author: row.author, isbn: row.isbn ?? null
