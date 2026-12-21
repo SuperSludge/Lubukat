@@ -186,12 +186,13 @@ export function recommend(source, catalog, options = {}) {
     if ((components.description ?? 0) >= 0.2) reasons.push({ type: "similar_description" });
     if (sameMediaType) reasons.push({ type: "same_media_type" });
 
-    ranked.push({ item: candidate, contentScore, finalScore, components, matchDetails: matchDetails(source, candidate, components), sameMediaType, reasons });
+    ranked.push({ item: candidate, contentScore, finalScore, components, sameMediaType, reasons });
   }
 
   return ranked
     .sort((a, b) => b.finalScore - a.finalScore || b.contentScore - a.contentScore || String(a.item.title).localeCompare(String(b.item.title), "de"))
-    .slice(0, Math.max(0, limit));
+    .slice(0, Math.max(0, limit))
+    .map(result => ({ ...result, matchDetails: matchDetails(source, result.item, result.components) }));
 }
 
 export { DEFAULT_WEIGHTS };
