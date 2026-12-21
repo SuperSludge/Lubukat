@@ -52,7 +52,7 @@ function normalizeIsbn(value: string): string {
 }
 
 function normalizeText(value: string): string {
-  return value.normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase("de");
+  return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("de");
 }
 
 function safeCatalogUrl(rawJson: string): string | null {
@@ -108,7 +108,6 @@ async function findGoogleVolume(
         ));
     });
     if (exact) return exact;
-    if (!isbn && candidates.length === 1) return candidates[0];
   }
   return null;
 }
@@ -168,7 +167,7 @@ async function findCatalogMatch(
         };
       }
     }
-    return { status: "not_in_catalog", match: null };
+    return { status: identifiers.length ? "unknown" : "not_in_catalog", match: null };
   }
 
   return { status: "unknown", match: null };
