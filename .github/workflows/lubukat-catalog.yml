@@ -80,6 +80,7 @@ jobs:
         run: |
           if ! [[ "$MAX_PAGES" =~ ^[0-9]+$ ]] || [ "$MAX_PAGES" -gt 505 ]; then echo "max_pages must be between 0 and 505"; exit 1; fi
           if [ "$MODE" = "import-existing" ] && [ -z "$SNAPSHOT_TAG" ]; then echo "snapshot_tag is required"; exit 1; fi
+          if [ "$MAX_PAGES" -gt 0 ]; then echo "Direct imports replace the live catalog; max_pages must be 0. Bounded runs are not allowed to modify production data."; exit 1; fi
           if [ "$MODE" != "fetch-and-import" ] && [ "$MODE" != "import-existing" ]; then echo "Invalid mode"; exit 1; fi
 
       - name: Create immutable catalog release
@@ -136,14 +137,14 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Build catalog staging SQL
+      - name: Build direct catalog SQL
         run: node tools/catalog-importer/src/build-sql.mjs data/catalog.json data/catalog-import-sql "$CATALOG_BATCH_ID" 250
 
-      - name: Clear abandoned staging rows
+      - name: Replace live catalog before direct import
         working-directory: apps/api
-        run: npx wrangler d1 execute lubukat --remote --command "DELETE FROM recommendations_staging WHERE library_id = 'ludesch'; DELETE FROM catalog_items_staging WHERE library_id = 'ludesch'; DELETE FROM catalog_import_guard;"
+        run: npx wrangler d1 execute lubukat --remote --command "DELETE FROM recommendations WHERE library_id = 'ludesch'; DELETE FROM catalog_items WHERE library_id = 'ludesch';"
 
-      - name: Load catalog staging chunks
+      - name: Load catalog chunks
         working-directory: apps/api
         run: |
           count=0
@@ -155,15 +156,13 @@ jobs:
           test "$count" -gt 0
           echo "Loaded $count catalog chunks."
 
-      - name: Atomically activate catalog through D1 batch API
-        env:
-          CATALOG_IMPORT_SECRET: ${{ secrets.CATALOG_IMPORT_SECRET }}
-          CATALOG_SNAPSHOT_ID: ${{ env.SNAPSHOT_TAG || steps.snapshot.outputs.snapshot_tag }}
+      - name: Verify imported catalog row count
+        working-directory: apps/api
         run: |
-          export ROWS=$(node -p "require('./data/catalog.json').books.length")
-          test -n "$CATALOG_IMPORT_SECRET" || (echo "Missing repository secret CATALOG_IMPORT_SECRET" && exit 1)
-          ROWS=$(node -p "require('./data/catalog.json').books.length")
-          curl --fail-with-body --silent --show-error -X POST "https://lubukat-api.mathias-neyer.workers.dev/api/internal/catalog/activate" -H "Authorization: Bearer $CATALOG_IMPORT_SECRET" -H "Content-Type: application/json" --data "$(node -e 'process.stdout.write(JSON.stringify({batchId:process.env.CATALOG_BATCH_ID,expectedRows:Number(process.env.ROWS),snapshotId:process.env.CATALOG_SNAPSHOT_ID}))')"
+          EXPECTED=$(node -p "require('../../data/catalog.json').books.length")
+          ACTUAL=$(npx wrangler d1 execute lubukat --remote --json --command "SELECT COUNT(*) AS count FROM catalog_items WHERE library_id = 'ludesch'" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const find=x=>Array.isArray(x)?x.flatMap(find):x&&typeof x==="object"?(("count" in x)?[x.count]:Object.values(x).flatMap(find)):[];process.stdout.write(String(find(j)[0]??""))})')
+          echo "Expected $EXPECTED catalog rows; found $ACTUAL."
+          test "$ACTUAL" = "$EXPECTED"
 
       - name: Remove temporary catalog files
         if: always()
