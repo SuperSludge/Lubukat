@@ -2,6 +2,19 @@ name: Lubukat – import LITTERAre catalog
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Fetch a fresh catalog or import an existing release snapshot"
+        type: choice
+        required: true
+        default: fetch-and-import
+        options:
+          - fetch-and-import
+          - import-existing
+      snapshot_tag:
+        description: "Release tag for import-existing"
+        type: string
+        required: false
   push:
     branches: [main]
     paths:
@@ -10,7 +23,7 @@ on:
       - 'tools/catalog-importer/**'
 
 permissions:
-  contents: read
+  contents: write
 
 # Shared with the recommender workflow: only one process may replace D1 data at a time.
 concurrency:
@@ -26,6 +39,9 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
       CATALOG_BATCH_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      MODE: ${{ inputs.mode || 'fetch-and-import' }}
+      SNAPSHOT_TAG: ${{ inputs.snapshot_tag }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,21 +57,60 @@ jobs:
           test -n "$D1_DATABASE_ID" || (echo "Missing repository variable D1_DATABASE_ID" && exit 1)
 
       - name: Install extractor dependencies
+        if: env.MODE == 'fetch-and-import'
         working-directory: tools/litterare-extractor
         run: npm install --no-audit --no-fund
 
       - name: Typecheck extractor
+        if: env.MODE == 'fetch-and-import'
         working-directory: tools/litterare-extractor
         run: npm run typecheck
 
       - name: Extract complete catalog to temporary runner storage
+        if: env.MODE == 'fetch-and-import'
         working-directory: tools/litterare-extractor
         run: npm run catalog-full
 
       - name: Validate extracted snapshot
+        if: env.MODE == 'fetch-and-import'
         run: |
           node -e "const c=require('./data/catalog.json'); const r=require('./data/catalog-report.json'); if (!Array.isArray(c.books) || c.books.length === 0 || c.books.length !== r.extractedRecords || r.failedRecords !== 0 || r.duplicateIds !== 0) process.exit(1); console.log('Validated', c.books.length, 'catalog records.')"
 
+      - name: Validate workflow inputs
+        run: |
+          if [ "$MODE" = "import-existing" ] && [ -z "$SNAPSHOT_TAG" ]; then echo "snapshot_tag is required"; exit 1; fi
+          if [ "$MODE" != "fetch-and-import" ] && [ "$MODE" != "import-existing" ]; then echo "Invalid mode"; exit 1; fi
+
+      - name: Create immutable catalog release
+        if: env.MODE == 'fetch-and-import'
+        id: snapshot
+        run: |
+          SIZE=$(stat -c '%s' data/catalog.json)
+          HUMAN_SIZE=$(du -h data/catalog.json | cut -f1)
+          if [ "$SIZE" -ge $((2 * 1024 * 1024 * 1024)) ]; then echo "Catalog is $SIZE bytes; release assets must be smaller than 2 GiB."; exit 1; fi
+          SHA=$(sha256sum data/catalog.json | cut -d' ' -f1)
+          COUNT=$(node -p "require('./data/catalog.json').books.length")
+          TAG="catalog-$(date -u +%Y%m%dT%H%M%SZ)-$GITHUB_RUN_ID"
+          node -e "const fs=require('fs');const m={snapshotId:process.argv[1],createdAt:new Date().toISOString(),source:'LITTERAre',recordCount:Number(process.argv[2]),fileName:'catalog.json',sizeBytes:Number(process.argv[3]),sha256:process.argv[4],parserVersion:require('./tools/litterare-extractor/package.json').version};fs.writeFileSync('data/manifest.json',JSON.stringify(m,null,2)+'\\n')" "$TAG" "$COUNT" "$SIZE" "$SHA"
+          echo "Catalog JSON size: $SIZE bytes ($HUMAN_SIZE)"
+          gh release create "$TAG" data/catalog.json data/manifest.json --title "Catalog snapshot $TAG" --notes "$COUNT records; $SIZE bytes; SHA-256 $SHA."
+          echo "snapshot_tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Download existing release snapshot
+        if: env.MODE == 'import-existing'
+        run: |
+          mkdir -p data
+          gh release download "$SNAPSHOT_TAG" --pattern catalog.json --pattern manifest.json --dir data
+
+      - name: Verify snapshot manifest and checksum
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'; import crypto from 'node:crypto';
+          const m=JSON.parse(fs.readFileSync('data/manifest.json','utf8')); const b=fs.readFileSync('data/catalog.json');
+          const c=JSON.parse(b.toString('utf8')); const h=crypto.createHash('sha256').update(b).digest('hex');
+          if (!Array.isArray(c.books) || c.books.length!==m.recordCount || b.length!==m.sizeBytes || h!==m.sha256) throw new Error('Snapshot manifest, size, record count or SHA-256 mismatch.');
+          console.log(JSON.stringify({snapshotId:m.snapshotId,sizeBytes:b.length,recordCount:c.books.length,sha256:h},null,2));
+          NODE
       - name: Configure D1 binding and install API tooling
         working-directory: apps/api
         run: |
@@ -99,10 +154,16 @@ jobs:
           test "$count" -gt 0
           echo "Loaded $count catalog chunks."
 
-      - name: Atomically activate the complete catalog
-        working-directory: apps/api
-        run: npx wrangler d1 execute lubukat --remote --file ../../data/catalog-import-sql/activate.sql
+      - name: Atomically activate catalog through D1 batch API
+        env:
+          CATALOG_IMPORT_SECRET: ${{ secrets.CATALOG_IMPORT_SECRET }}
+          CATALOG_SNAPSHOT_ID: ${{ env.SNAPSHOT_TAG || steps.snapshot.outputs.snapshot_tag }}
+        run: |
+          export ROWS=$(node -p "require('./data/catalog.json').books.length")
+          test -n "$CATALOG_IMPORT_SECRET" || (echo "Missing repository secret CATALOG_IMPORT_SECRET" && exit 1)
+          ROWS=$(node -p "require('./data/catalog.json').books.length")
+          curl --fail-with-body --silent --show-error -X POST "https://lubukat-api.mathias-neyer.workers.dev/api/internal/catalog/activate" -H "Authorization: Bearer $CATALOG_IMPORT_SECRET" -H "Content-Type: application/json" --data "$(node -e 'process.stdout.write(JSON.stringify({batchId:process.env.CATALOG_BATCH_ID,expectedRows:Number(process.env.ROWS),snapshotId:process.env.CATALOG_SNAPSHOT_ID}))')"
 
       - name: Remove temporary catalog files
         if: always()
-        run: rm -rf data/catalog.json data/catalog-report.json data/catalog-import-sql backup
+        run: rm -rf data/catalog.json data/catalog-report.json data/catalog-import-sql data/manifest.json backup
