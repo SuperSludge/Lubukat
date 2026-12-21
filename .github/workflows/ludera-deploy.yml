@@ -68,7 +68,7 @@ jobs:
 
       - name: Configure frontend API URL
         run: |
-          sed -i "s|http://localhost:8787|${{ steps.api.outputs.api_url }}|" src/app/app.component.ts
+          sed -i "s|http://localhost:8787|${{ steps.api.outputs.api_url }}|" src/environments/environment.ts
         working-directory: apps/web
 
       - name: Build Angular
