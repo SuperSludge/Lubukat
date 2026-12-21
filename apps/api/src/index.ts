@@ -10,7 +10,7 @@ interface CatalogRow {
 const app = new Hono<{ Bindings: Env }>();
 app.use("/api/*", cors({ origin: "*" }));
 
-app.get("/api/health", (c) => c.json({ status: "ok", service: "ludera-api" }));
+app.get("/api/health", (c) => c.json({ status: "ok", service: "lubukat-api" }));
 
 async function activeLibrary(db: D1Database, id: string | undefined) {
   if (!id) return null;
