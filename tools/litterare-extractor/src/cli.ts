@@ -470,7 +470,7 @@ async function catalogFull() {
   }
 
   const links = [...linksById.values()];
-  if (links.length < 7000) {
+  if (!limitedRun && links.length < 7000) {
     throw new Error(`Only ${links.length} unique catalog records found across ${pageCount} pages; refusing to write an incomplete snapshot.`);
   }
 
