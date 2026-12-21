@@ -32,6 +32,21 @@ export interface RecommendationResult {
   source: CatalogItem;
   recommendations: Recommendation[];
 }
+export interface GoogleBooksSuggestion {
+  id: string;
+  title: string;
+  authors: string[];
+  description: string | null;
+  publishedDate: string | null;
+  thumbnail: string | null;
+  infoLink: string | null;
+  availability: 'in_catalog' | 'not_in_catalog' | 'unknown';
+  catalogMatch: { id: string; title: string; author: string | null; catalogUrl: string | null } | null;
+}
+export interface GoogleBooksResult {
+  configured: boolean;
+  recommendations: GoogleBooksSuggestion[];
+}
 interface SearchResult { items: CatalogItem[]; }
 interface ApiError { error?: string; }
 
@@ -57,6 +72,16 @@ export class CatalogApiService {
     const response = await fetch(url);
     const data = await response.json() as RecommendationResult & ApiError;
     if (!response.ok) throw new Error(data.error || 'Empfehlungen konnten nicht geladen werden.');
+    return data;
+  }
+
+  async googleBooksRecommendations(itemId: string): Promise<GoogleBooksResult> {
+    const url = new URL('/api/google-books/recommendations', this.apiUrl);
+    url.searchParams.set('library', this.libraryId);
+    url.searchParams.set('itemId', itemId);
+    const response = await fetch(url);
+    const data = await response.json() as GoogleBooksResult & ApiError;
+    if (!response.ok) throw new Error(data.error || 'Google-Books-Vorschläge konnten nicht geladen werden.');
     return data;
   }
 }
