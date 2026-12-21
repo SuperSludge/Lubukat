@@ -60,7 +60,7 @@ app.get("/api/recommendations", async (c) => {
   const result = await c.env.DB.prepare(`
     SELECT c.source_item_id AS id, c.title, c.media_type AS mediaType, c.author,
       c.isbn, c.cover_url AS cover, c.raw_json AS rawJson, r.content_score AS contentScore,
-      r.final_score AS finalScore, r.position, r.reasons_json AS reasonsJson
+      r.final_score AS finalScore, r.position, r.reasons_json AS reasonsJson, r.match_json AS matchJson
     FROM recommendations r
     JOIN catalog_items c ON c.library_id = r.library_id AND c.source_item_id = r.target_item_id
     WHERE r.library_id = ? AND r.source_item_id = ?
@@ -82,7 +82,8 @@ app.get("/api/recommendations", async (c) => {
           ? raw.url : null
       },
       contentScore: row.contentScore, finalScore: row.finalScore,
-      reasons: JSON.parse(String(row.reasonsJson ?? "[]"))
+      reasons: JSON.parse(String(row.reasonsJson ?? "[]")),
+      match: JSON.parse(String(row.matchJson ?? "{}"))
     };
   });
   return c.json({ library, source, recommendations });
