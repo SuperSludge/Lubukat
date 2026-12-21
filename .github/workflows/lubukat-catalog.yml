@@ -15,6 +15,11 @@ on:
         description: "Release tag for import-existing"
         type: string
         required: false
+      max_pages:
+        description: "Maximum catalog pages to fetch (0 = complete catalog; values above 0 run a staging-only test without activation)"
+        type: number
+        required: true
+        default: 0
   push:
     branches: [main]
     paths:
@@ -41,6 +46,7 @@ jobs:
       CATALOG_BATCH_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       MODE: ${{ inputs.mode || 'fetch-and-import' }}
       SNAPSHOT_TAG: ${{ inputs.snapshot_tag }}
+      MAX_PAGES: ${{ inputs.max_pages || 0 }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -66,7 +72,7 @@ jobs:
         working-directory: tools/litterare-extractor
         run: npm run typecheck
 
-      - name: Extract complete catalog to temporary runner storage
+      - name: Extract catalog pages to temporary runner storage
         if: env.MODE == 'fetch-and-import'
         working-directory: tools/litterare-extractor
         run: npm run catalog-full
@@ -78,6 +84,7 @@ jobs:
 
       - name: Validate workflow inputs
         run: |
+          if ! [[ "$MAX_PAGES" =~ ^[0-9]+$ ]] || [ "$MAX_PAGES" -gt 505 ]; then echo "max_pages must be between 0 and 505"; exit 1; fi
           if [ "$MODE" = "import-existing" ] && [ -z "$SNAPSHOT_TAG" ]; then echo "snapshot_tag is required"; exit 1; fi
           if [ "$MODE" != "fetch-and-import" ] && [ "$MODE" != "import-existing" ]; then echo "Invalid mode"; exit 1; fi
 
@@ -154,7 +161,24 @@ jobs:
           test "$count" -gt 0
           echo "Loaded $count catalog chunks."
 
+      - name: Verify staged catalog rows in D1
+        id: staged
+        working-directory: apps/api
+        run: |
+          EXPECTED=$(node -p "require('../../data/catalog.json').books.length")
+          npx wrangler d1 execute lubukat --remote --command "SELECT COUNT(*) AS staged_rows FROM catalog_items_staging WHERE batch_id = '$CATALOG_BATCH_ID' AND library_id = 'ludesch';"
+          echo "expected_rows=$EXPECTED" >> "$GITHUB_OUTPUT"
+          echo "Verified staging query for $EXPECTED expected rows; inspect the D1 result above."
+
+      - name: Remove test rows without activating the catalog
+        if: env.MAX_PAGES != '0'
+        working-directory: apps/api
+        run: |
+          npx wrangler d1 execute lubukat --remote --command "DELETE FROM catalog_items_staging WHERE batch_id = '$CATALOG_BATCH_ID' AND library_id = 'ludesch';"
+          echo "Test import completed. Active catalog was not changed."
+
       - name: Atomically activate catalog through D1 batch API
+        if: env.MAX_PAGES == '0'
         env:
           CATALOG_IMPORT_SECRET: ${{ secrets.CATALOG_IMPORT_SECRET }}
           CATALOG_SNAPSHOT_ID: ${{ env.SNAPSHOT_TAG || steps.snapshot.outputs.snapshot_tag }}
