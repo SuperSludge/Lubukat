@@ -85,7 +85,7 @@ interface RecommendationResponse { source: CatalogItem; recommendations: Recomme
   `,
 })
 export class AppComponent {
-  private readonly apiUrl = 'https://ludera-api.YOUR_SUBDOMAIN.workers.dev';
+  private readonly apiUrl = 'http://localhost:8787';
   private readonly libraryId = 'ludesch';
   query = '';
   results: CatalogItem[] = [];
