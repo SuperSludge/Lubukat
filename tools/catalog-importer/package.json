@@ -1,5 +1,5 @@
 {
-  "name": "@ludera/catalog-importer",
+  "name": "@lubukat/catalog-importer",
   "private": true,
   "type": "module",
   "scripts": { "build-sql": "node src/build-sql.mjs" },
