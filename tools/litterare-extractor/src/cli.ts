@@ -4,7 +4,7 @@ import * as cheerio from "cheerio";
 
 const BASE = "https://ludesch.litkatalog.eu";
 const SEARCH = new URL("/litterare/simple_search", BASE).toString();
-const UA = "LuderaCatalogResearch/0.1 (public catalog sample)";
+const UA = "LubukatCatalogResearch/0.1 (public catalog sample)";
 
 type BookLink = { id: string; url: string; title: string };
 type CatalogField = { label: string; value: string };
