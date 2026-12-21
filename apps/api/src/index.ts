@@ -17,11 +17,23 @@ async function activeLibrary(db: D1Database, id: string | undefined) {
   return db.prepare("SELECT id, name FROM libraries WHERE id = ? AND enabled = 1")
     .bind(id).first<{id:string;name:string}>();
 }
+function literaCatalogUrl(rawJson: string): string | null {
+  try {
+    const raw = JSON.parse(rawJson) as { url?: unknown };
+    return typeof raw.url === "string" &&
+      raw.url.startsWith("https://ludesch.litkatalog.eu/litterare/manDetail/")
+      ? raw.url
+      : null;
+  } catch {
+    return null;
+  }
+}
 function parseRow(row: CatalogRow) {
   const raw = JSON.parse(row.raw_json);
   return { ...raw, id: row.source_item_id, title: row.title, mediaType: row.media_type,
     author: row.author, isbn: row.isbn, description: row.description,
-    cover: row.cover_url, subjects: JSON.parse(row.subjects_json), systematik: row.systematik };
+    cover: row.cover_url, catalogUrl: literaCatalogUrl(row.raw_json),
+    subjects: JSON.parse(row.subjects_json), systematik: row.systematik };
 }
 
 app.get("/api/catalog/search", async (c) => {
@@ -32,13 +44,18 @@ app.get("/api/catalog/search", async (c) => {
   if (!library) return c.json({ error: "Bücherei nicht gefunden." }, 404);
   const term = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
   const result = await c.env.DB.prepare(`
-    SELECT source_item_id AS id, title, media_type AS mediaType, author, isbn, cover_url AS cover
+    SELECT source_item_id AS id, title, media_type AS mediaType, author, isbn,
+      cover_url AS cover, raw_json AS rawJson
     FROM catalog_items
     WHERE library_id = ? AND (title LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')
     ORDER BY CASE WHEN title LIKE ? ESCAPE '\\' THEN 0 ELSE 1 END, title COLLATE NOCASE
     LIMIT 30
   `).bind(libraryId, term, term, term, term).all();
-  return c.json({ library, items: result.results });
+  const items = result.results.map((row: Record<string, unknown>) => ({
+    ...row,
+    catalogUrl: literaCatalogUrl(String(row.rawJson ?? "{}"))
+  }));
+  return c.json({ library, items });
 });
 
 app.get("/api/catalog/items/:id", async (c) => {
@@ -73,13 +90,11 @@ app.get("/api/recommendations", async (c) => {
   `).bind(libraryId, itemId).first();
   if (!source) return c.json({ error: "Medium nicht gefunden." }, 404);
   const recommendations = result.results.map((row: Record<string, unknown>) => {
-    const raw = JSON.parse(String(row.rawJson ?? "{}")) as { url?: string };
     return {
       item: {
         id: row.id, title: row.title, mediaType: row.mediaType, author: row.author,
         isbn: row.isbn, cover: row.cover,
-        catalogUrl: typeof raw.url === "string" && raw.url.startsWith("https://ludesch.litkatalog.eu/litterare/manDetail/")
-          ? raw.url : null
+        catalogUrl: literaCatalogUrl(String(row.rawJson ?? "{}"))
       },
       contentScore: row.contentScore, finalScore: row.finalScore,
       reasons: JSON.parse(String(row.reasonsJson ?? "[]")),
