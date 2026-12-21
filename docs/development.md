@@ -41,7 +41,7 @@ npm install
 npm start
 ```
 
-Vor dem Frontend-Test in `src/app/app.component.ts` `apiUrl` auf die lokale Worker-Adresse setzen (üblicherweise `http://localhost:8787`). Für den Produktivbetrieb wird die Worker-URL nach dem Deployment eingetragen.
+Vor dem Frontend-Test in `src/environments/environment.ts` `apiUrl` auf die lokale Worker-Adresse setzen (üblicherweise `http://localhost:8787`). Für den Produktivbetrieb wird die Worker-URL nach dem Deployment eingetragen.
 
 ## Mehrere Büchereien
 
