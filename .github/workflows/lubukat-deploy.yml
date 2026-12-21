@@ -50,7 +50,7 @@ jobs:
 
       - name: Test recommender
         working-directory: tools/recommender
-        run: node --test
+        run: npm test
 
       - name: Typecheck and validate API deployment
         working-directory: apps/api
