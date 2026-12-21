@@ -6,7 +6,7 @@ import { CatalogApiService, CatalogItem, GoogleBooksSuggestion, Recommendation }
   selector: 'app-root',
   standalone: true,
   imports: [CommonModule],
-  styles: [`.recommendation{display:block;border-radius:8px;padding:12px 10px;margin:0 -10px;transition:background .15s ease}.recommendation:hover{background:#eeeee7}.recommendation-select{display:flex;align-items:flex-start;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.recommendation-select:focus-visible,.catalog-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.catalog-link{display:inline-block;margin:8px 0 0 31px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.catalog-link:hover{color:#284b37}.result-row{display:block;padding:12px 0;border-bottom:1px solid #e8e8e1}.result-select{display:flex;align-items:center;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.result-select:focus-visible,.result-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.result-link{display:inline-block;margin:7px 0 0 65px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.result-link:hover{color:#284b37}.match-details{margin:9px 0 0 31px;font-size:12px;color:#536052}.match-details summary{cursor:pointer;font-weight:650;color:#526d55}.match-list{display:grid;gap:8px;margin-top:9px}.match-row{display:grid;grid-template-columns:1fr auto;gap:3px 12px}.match-row strong{font-size:12px}.match-row small{grid-column:1/-1;color:#777;line-height:1.4}.match-track{grid-column:1/-1;height:5px;background:#e8e9e3;border-radius:8px;overflow:hidden}.match-fill{height:100%;background:#789477;border-radius:8px}.google-section{margin-top:38px;padding-top:26px;border-top:1px solid #e8e8e1}.google-card{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid #e8e8e1}.google-copy{min-width:0;flex:1}.google-copy h3{margin:0 0 4px;font-size:15px;line-height:1.35}.google-copy p{margin:0 0 7px;color:#62665e;font-size:12px;line-height:1.5}.google-copy .description{margin-top:8px}.author-catalog{margin-top:10px;padding-top:9px;border-top:1px solid #e8e8e1}.author-catalog strong{display:block;font-size:11px;color:#526d55;margin-bottom:5px}.author-catalog ul{list-style:none;padding:0;margin:0;display:grid;gap:5px}.author-catalog li{font-size:11px;line-height:1.4}.author-catalog a{color:#526d55;text-decoration:underline;text-underline-offset:2px}.author-catalog small{display:block;color:#777}.google-link{display:inline-block;margin-top:8px;margin-right:12px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.google-cover{width:54px;height:76px;flex:0 0 54px;object-fit:cover;border-radius:3px;background:#e8e8e1}.google-heading{display:flex;justify-content:space-between;align-items:end;gap:12px}.google-heading .eyebrow{margin-bottom:5px}.google-heading h2{margin:0}`],
+  styles: [`.recommendation{display:block;border-radius:8px;padding:12px 10px;margin:0 -10px;transition:background .15s ease}.recommendation:hover{background:#eeeee7}.recommendation-select{display:flex;align-items:flex-start;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.recommendation-select:focus-visible,.catalog-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.catalog-link{display:inline-block;margin:8px 0 0 31px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.catalog-link:hover{color:#284b37}.result-row{display:block;padding:12px 0;border-bottom:1px solid #e8e8e1}.result-select{display:flex;align-items:center;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.result-select:focus-visible,.result-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.result-link{display:inline-block;margin:7px 0 0 65px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.result-link:hover{color:#284b37}.match-details{margin:9px 0 0 31px;font-size:12px;color:#536052}.match-details summary{cursor:pointer;font-weight:650;color:#526d55}.match-list{display:grid;gap:8px;margin-top:9px}.match-row{display:grid;grid-template-columns:1fr auto;gap:3px 12px}.match-row strong{font-size:12px}.match-row small{grid-column:1/-1;color:#777;line-height:1.4}.match-track{grid-column:1/-1;height:5px;background:#e8e9e3;border-radius:8px;overflow:hidden}.match-fill{height:100%;background:#789477;border-radius:8px}.google-section{margin-top:38px;padding-top:26px;border-top:1px solid #e8e8e1}.google-card{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid #e8e8e1}.google-copy{min-width:0;flex:1}.google-copy h3{margin:0 0 4px;font-size:15px;line-height:1.35}.google-copy p{margin:0 0 7px;color:#62665e;font-size:12px;line-height:1.5}.google-copy .description{margin-top:8px}.author-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}.author-links a{color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.google-link{display:inline-block;margin-top:8px;margin-right:12px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.google-cover{width:54px;height:76px;flex:0 0 54px;object-fit:cover;border-radius:3px;background:#e8e8e1}.google-heading{display:flex;justify-content:space-between;align-items:end;gap:12px}.google-heading .eyebrow{margin-bottom:5px}.google-heading h2{margin:0}`],
   template: `
     <main class="shell">
       <header class="topbar">
@@ -108,18 +108,11 @@ import { CatalogApiService, CatalogItem, GoogleBooksSuggestion, Recommendation }
               <h3>{{suggestion.title}}</h3>
               <p>{{suggestion.authors.join(', ') || 'Autor:in unbekannt'}}<span *ngIf="suggestion.publishedDate"> · {{suggestion.publishedDate}}</span></p>
               <p class="description" *ngIf="suggestion.description">{{shortDescription(suggestion.description)}}</p>
-              <div class="author-catalog">
-                <strong>Bücher dieser Autor:innen im Litera-Katalog</strong>
-                <ul *ngIf="suggestion.authorsInCatalog.length">
-                  <li *ngFor="let book of suggestion.authorsInCatalog">
-                    <a *ngIf="book.catalogUrl" [href]="book.catalogUrl" target="_blank" rel="noopener noreferrer">
-                      {{book.title}} ↗
-                    </a>
-                    <span *ngIf="!book.catalogUrl">{{book.title}}</span>
-                    <small>{{book.author}}<span *ngIf="book.mediaType"> · {{book.mediaType}}</span></small>
-                  </li>
-                </ul>
-                <p *ngIf="!suggestion.authorsInCatalog.length">Keine Titel dieser Autor:innen im Katalog gefunden.</p>
+              <div class="author-links" *ngIf="suggestion.authors.length">
+                <a *ngFor="let author of suggestion.authors" [href]="authorSearchUrl(author)"
+                  target="_blank" rel="noopener noreferrer">
+                  {{author}} im Litera-Katalog suchen ↗
+                </a>
               </div>
               <a *ngIf="suggestion.infoLink" class="google-link" [href]="suggestion.infoLink"
                 target="_blank" rel="noopener noreferrer">Bei Google Books ansehen ↗</a>
@@ -186,6 +179,14 @@ export class AppComponent {
       if (version === this.selectionVersion) this.googleLoading = false;
     });
     await Promise.all([primary, google]);
+  }
+
+  authorSearchUrl(author: string) {
+    const url = new URL('https://ludesch.litkatalog.eu/litterare/advanced_search');
+    url.searchParams.set('queryParamSelect_0', 'wemi_pe_name');
+    url.searchParams.set('query_0', '"' + author + '"');
+    url.searchParams.set('queryCombinationParam_0', 'AND');
+    return url.toString();
   }
 
   shortDescription(value: string) {
