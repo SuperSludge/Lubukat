@@ -1,0 +1,7 @@
+{
+  "name": "@ludera/catalog-importer",
+  "private": true,
+  "type": "module",
+  "scripts": { "build-sql": "node src/build-sql.mjs" },
+  "engines": { "node": ">=22" }
+}
