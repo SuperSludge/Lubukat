@@ -49,6 +49,14 @@ interface CatalogRow {
   catalog_url: string | null;
 }
 
+function normalizeIsbn(value: string): string {
+  return value.toUpperCase().replace(/[^0-9X]/g, "");
+}
+
+function normalizeText(value: string): string {
+  return value.normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase("de");
+}
+
 function normalizeAuthor(value: string): string {
   return normalizeText(value)
     .replace(/[,;]/g, " ")
