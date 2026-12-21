@@ -29,3 +29,18 @@ CREATE TABLE catalog_items (
 CREATE INDEX idx_catalog_title ON catalog_items(library_id, title);
 CREATE INDEX idx_catalog_isbn ON catalog_items(library_id, isbn);
 CREATE INDEX idx_catalog_media_type ON catalog_items(library_id, media_type);
+
+CREATE TABLE recommendations (
+  library_id TEXT NOT NULL,
+  source_item_id TEXT NOT NULL,
+  target_item_id TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  content_score REAL NOT NULL,
+  final_score REAL NOT NULL,
+  reasons_json TEXT NOT NULL DEFAULT '[]',
+  PRIMARY KEY (library_id, source_item_id, target_item_id),
+  UNIQUE (library_id, source_item_id, position),
+  FOREIGN KEY (library_id, source_item_id) REFERENCES catalog_items(library_id, source_item_id),
+  FOREIGN KEY (library_id, target_item_id) REFERENCES catalog_items(library_id, source_item_id)
+);
+CREATE INDEX idx_recommendations_source ON recommendations(library_id, source_item_id, position);
