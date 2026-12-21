@@ -6,7 +6,7 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
   selector: 'app-root',
   standalone: true,
   imports: [CommonModule],
-  styles: [`.recommendation{display:block;border-radius:8px;padding:12px 10px;margin:0 -10px;transition:background .15s ease}.recommendation:hover{background:#eeeee7}.recommendation-select{display:flex;align-items:flex-start;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.recommendation-select:focus-visible,.catalog-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.catalog-link{display:inline-block;margin:8px 0 0 31px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.catalog-link:hover{color:#284b37}.match-details{margin:9px 0 0 31px;font-size:12px;color:#536052}.match-details summary{cursor:pointer;font-weight:650;color:#526d55}.match-list{display:grid;gap:8px;margin-top:9px}.match-row{display:grid;grid-template-columns:1fr auto;gap:3px 12px}.match-row strong{font-size:12px}.match-row small{grid-column:1/-1;color:#777;line-height:1.4}.match-track{grid-column:1/-1;height:5px;background:#e8e9e3;border-radius:8px;overflow:hidden}.match-fill{height:100%;background:#789477;border-radius:8px}`],
+  styles: [`.recommendation{display:block;border-radius:8px;padding:12px 10px;margin:0 -10px;transition:background .15s ease}.recommendation:hover{background:#eeeee7}.recommendation-select{display:flex;align-items:flex-start;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.recommendation-select:focus-visible,.catalog-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.catalog-link{display:inline-block;margin:8px 0 0 31px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.catalog-link:hover{color:#284b37}.result-row{display:block;padding:12px 0;border-bottom:1px solid #e8e8e1}.result-select{display:flex;align-items:center;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.result-select:focus-visible,.result-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.result-link{display:inline-block;margin:7px 0 0 65px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.result-link:hover{color:#284b37}.match-details{margin:9px 0 0 31px;font-size:12px;color:#536052}.match-details summary{cursor:pointer;font-weight:650;color:#526d55}.match-list{display:grid;gap:8px;margin-top:9px}.match-row{display:grid;grid-template-columns:1fr auto;gap:3px 12px}.match-row strong{font-size:12px}.match-row small{grid-column:1/-1;color:#777;line-height:1.4}.match-track{grid-column:1/-1;height:5px;background:#e8e9e3;border-radius:8px;overflow:hidden}.match-fill{height:100%;background:#789477;border-radius:8px}`],
   template: `
     <main class="shell">
       <header class="topbar">
@@ -33,14 +33,20 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
       <p class="status" *ngIf="error">{{ error }}</p>
       <section class="results" *ngIf="!selected && results.length">
         <div class="section-heading"><div><p class="eyebrow">KATALOG</p><h2>Welches Medium meinst du?</h2></div><span>{{results.length}} Treffer</span></div>
-        <button class="result-row" *ngFor="let item of results" (click)="select(item)">
-          <span class="cover small" [class.no-cover]="!item.cover">
-            <img *ngIf="item.cover" [src]="item.cover" [alt]="'Cover: ' + item.title" loading="lazy">
-            <span *ngIf="!item.cover">L</span>
-          </span>
-          <span class="result-copy"><strong>{{item.title}}</strong><small>{{item.author || 'Autor:in unbekannt'}}</small></span>
-          <span class="type">{{item.mediaType || 'Medium'}}</span><span class="arrow">→</span>
-        </button>
+        <article class="result-row" *ngFor="let item of results">
+          <button class="result-select" type="button" (click)="select(item)">
+            <span class="cover small" [class.no-cover]="!item.cover">
+              <img *ngIf="item.cover" [src]="item.cover" [alt]="'Cover: ' + item.title" loading="lazy">
+              <span *ngIf="!item.cover">L</span>
+            </span>
+            <span class="result-copy"><strong>{{item.title}}</strong><small>{{item.author || 'Autor:in unbekannt'}}</small></span>
+            <span class="type">{{item.mediaType || 'Medium'}}</span><span class="arrow">→</span>
+          </button>
+          <a *ngIf="item.catalogUrl" class="result-link" [href]="item.catalogUrl"
+            target="_blank" rel="noopener noreferrer">
+            Im Litera-Katalog öffnen ↗
+          </a>
+        </article>
       </section>
 
       <section class="selected" *ngIf="selected">
