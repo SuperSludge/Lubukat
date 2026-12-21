@@ -1,4 +1,4 @@
-name: Lubukat – update catalog
+name: Lubukat – import LITTERAre catalog
 
 on:
   workflow_dispatch:
@@ -8,13 +8,13 @@ on:
       - '.github/workflows/lubukat-catalog.yml'
       - 'tools/litterare-extractor/**'
       - 'tools/catalog-importer/**'
-      - 'tools/recommender/**'
 
 permissions:
   contents: read
 
+# Shared with the recommender workflow: only one process may replace D1 data at a time.
 concurrency:
-  group: lubukat-catalog-import
+  group: lubukat-d1-write
   cancel-in-progress: false
 
 jobs:
@@ -52,6 +52,10 @@ jobs:
         working-directory: tools/litterare-extractor
         run: npm run catalog-full
 
+      - name: Validate extracted snapshot
+        run: |
+          node -e "const c=require('./data/catalog.json'); const r=require('./data/catalog-report.json'); if (!Array.isArray(c.books) || c.books.length === 0 || c.books.length !== r.extractedRecords || r.failedRecords !== 0 || r.duplicateIds !== 0) process.exit(1); console.log('Validated', c.books.length, 'catalog records.')"
+
       - name: Configure D1 binding and install API tooling
         working-directory: apps/api
         run: |
@@ -68,7 +72,7 @@ jobs:
           mkdir -p ../../backup
           npx wrangler d1 export lubukat --remote --output "../../backup/lubukat-before-import-$CATALOG_BATCH_ID.sql" --skip-confirmation
 
-      - name: Store pre-import backup outside the repository
+      - name: Store pre-import backup
         uses: actions/upload-artifact@v4
         with:
           name: lubukat-d1-backup-${{ github.run_id }}
@@ -76,27 +80,24 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Check importer syntax
-        run: node --check tools/catalog-importer/src/build-sql.mjs
-
-      - name: Build temporary staging SQL
+      - name: Build catalog staging SQL
         run: node tools/catalog-importer/src/build-sql.mjs data/catalog.json data/catalog-import-sql "$CATALOG_BATCH_ID" 250
 
-      - name: Clear abandoned staging batches
+      - name: Clear abandoned staging rows
         working-directory: apps/api
         run: npx wrangler d1 execute lubukat --remote --command "DELETE FROM recommendations_staging WHERE library_id = 'ludesch'; DELETE FROM catalog_items_staging WHERE library_id = 'ludesch'; DELETE FROM catalog_import_guard;"
 
-      - name: Load staging chunks
+      - name: Load catalog staging chunks
         working-directory: apps/api
         run: |
           count=0
-          for file in ../../data/catalog-import-sql/*-stage-*.sql; do
+          for file in ../../data/catalog-import-sql/*-stage-catalog.sql; do
             npx wrangler d1 execute lubukat --remote --file "$file" >/dev/null
             count=$((count + 1))
-            if [ $((count % 25)) -eq 0 ]; then echo "Loaded $count staging chunks"; fi
+            if [ $((count % 25)) -eq 0 ]; then echo "Loaded $count catalog chunks"; fi
           done
           test "$count" -gt 0
-          echo "Loaded $count staging chunks."
+          echo "Loaded $count catalog chunks."
 
       - name: Atomically activate the complete catalog
         working-directory: apps/api
