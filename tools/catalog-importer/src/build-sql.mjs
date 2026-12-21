@@ -43,6 +43,10 @@ let fileIndex = 0;
 for (const [kind, statements] of [["catalog", catalogStatements], ["recommendations", recommendationStatements]]) {
   for (let start = 0; start < statements.length; start += batchSize) {
     const chunk = statements.slice(start, start + batchSize);
+    if (kind === "catalog" && start === 0) {
+      chunk.unshift("DELETE FROM recommendations WHERE library_id = 'ludesch';");
+      chunk.unshift("DELETE FROM catalog_items WHERE library_id = 'ludesch';");
+    }
     const file = `${String(++fileIndex).padStart(3, "0")}-${kind}.sql`;
     await writeFile(`${outputDir}/${file}`, ["BEGIN TRANSACTION;", ...chunk, "COMMIT;"].join("\n") + "\n");
   }
