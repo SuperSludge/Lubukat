@@ -54,7 +54,7 @@ function normalizeIsbn(value: string): string {
 }
 
 function normalizeText(value: string): string {
-  return value.normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase("de");
+  return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("de");
 }
 
 function normalizeAuthor(value: string): string {
@@ -145,7 +145,8 @@ async function findCatalogAuthorBooks(
   for (const author of authors) {
     const tokens = normalizeAuthor(author).split(/\s+/).filter(token => token.length > 1);
     if (!tokens.length) continue;
-    const surname = author.trim().split(/\s+/).filter(Boolean).at(-1) ?? "";
+    const authorParts = author.trim().split(/\s+/).filter(Boolean);
+    const surname = authorParts[authorParts.length - 1] ?? "";
     if (surname.length < 2) continue;
 
     const rows = await db.prepare(`
