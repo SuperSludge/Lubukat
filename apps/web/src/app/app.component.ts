@@ -73,13 +73,13 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
               <summary>Wie gut passt diese Empfehlung?</summary>
               <div class="match-list">
                 <div class="match-row" *ngFor="let factor of matchFactors(rec)">
-                  <strong>{{factor.label}}</strong><span>{{factor.score | percent:'1.0-0'}}</span>
+                  <strong>{{factor.label}}</strong><span>{{factor.score | percent:'1.0-0'}} Ähnlichkeit</span>
                   <span class="match-track"><span class="match-fill" [style.width.%]="factor.score * 100"></span></span>
                   <small>{{factor.overlap}}</small>
                 </div>
-                <div class="match-row" *ngIf="rec.match?.sameMediaType">
-                  <strong>Medienart</strong><span>Identisch</span>
-                  <small>Beide Medien gehören zur gleichen Medienart.</small>
+                <div class="match-row" *ngIf="rec.match">
+                  <strong>Medienart</strong><span>{{rec.match.sameMediaType ? 'Identisch' : 'Unterschiedlich'}}</span>
+                  <small>{{rec.match.sameMediaType ? 'Beide Medien gehören zur gleichen Medienart.' : 'Die Medien haben unterschiedliche Medienarten.'}}</small>
                 </div>
               </div>
             </details>
