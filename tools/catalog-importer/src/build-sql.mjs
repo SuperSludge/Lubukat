@@ -29,24 +29,7 @@ await mkdir(outputDir, { recursive: true });
 for (let start = 0; start < statements.length; start += batchSize) {
   const chunk = statements.slice(start, start + batchSize);
   const file = `${String(Math.floor(start / batchSize) + 1).padStart(3, "0")}-stage-catalog.sql`;
-  await writeFile(`${outputDir}/${file}`, ["BEGIN TRANSACTION;", ...chunk, "COMMIT;"].join("\n") + "\n");
+  await writeFile(`${outputDir}/${file}`, chunk.join("\n") + "\n");
 }
 
-const activate = [
-  "BEGIN TRANSACTION;",
-  `INSERT INTO catalog_import_guard (batch_id, valid)
-   SELECT ${sql(batchId)}, CASE WHEN
-     (SELECT COUNT(*) FROM catalog_items_staging WHERE batch_id = ${sql(batchId)} AND library_id = 'ludesch') = ${records.length}
-   THEN 1 ELSE 0 END;`,
-  "DELETE FROM recommendations WHERE library_id = 'ludesch';",
-  "DELETE FROM catalog_items WHERE library_id = 'ludesch';",
-  `INSERT INTO catalog_items
-    (library_id, source_item_id, title, media_type, author, isbn, description, cover_url, subjects_json, systematik, raw_json)
-   SELECT library_id, source_item_id, title, media_type, author, isbn, description, cover_url, subjects_json, systematik, raw_json
-   FROM catalog_items_staging WHERE batch_id = ${sql(batchId)} AND library_id = 'ludesch';`,
-  `DELETE FROM catalog_items_staging WHERE batch_id = ${sql(batchId)};`,
-  `DELETE FROM catalog_import_guard WHERE batch_id = ${sql(batchId)};`,
-  "COMMIT;"
-].join("\n") + "\n";
-await writeFile(`${outputDir}/activate.sql`, activate);
-console.log(JSON.stringify({ batchId, catalogRows: records.length, stageChunks: Math.ceil(records.length / batchSize), activationFile: `${outputDir}/activate.sql` }, null, 2));
+console.log(JSON.stringify({ batchId, catalogRows: records.length, stageChunks: Math.ceil(records.length / batchSize) }, null, 2));
