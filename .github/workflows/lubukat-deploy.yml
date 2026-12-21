@@ -44,7 +44,7 @@ jobs:
       - name: Import catalog and recommendation chunks
         run: |
           count=0
-          for file in ../../data/catalog-import-sql/*.sql; do
+          for file in ../data/catalog-import-sql/*.sql; do
             npx wrangler d1 execute lubukat --remote --file "$file" >/dev/null
             count=$((count + 1))
             if [ $((count % 25)) -eq 0 ]; then echo "Imported $count SQL chunks"; fi
