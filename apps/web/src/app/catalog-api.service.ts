@@ -42,6 +42,12 @@ export interface GoogleBooksSuggestion {
   infoLink: string | null;
   availability: 'in_catalog' | 'not_in_catalog' | 'unknown';
   catalogMatch: { id: string; title: string; author: string | null; catalogUrl: string | null } | null;
+  catalogDiagnostic: {
+    reason: string;
+    message: string;
+    isbnChecks: { isbn: string; matchCount: number; matches: { id: string; title: string; author: string | null; isbn: string | null }[] }[];
+    titleAuthorCheck: { title: string; authors: string[]; matchCount: number; matches: { id: string; title: string; author: string | null; isbn: string | null }[] } | null;
+  } | null;
 }
 export interface GoogleBooksResult {
   configured: boolean;
