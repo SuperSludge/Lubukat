@@ -39,7 +39,7 @@ jobs:
         run: npm install
         working-directory: apps/web
       - name: Apply compatible frontend security updates
-        run: npm audit fix
+        run: npm audit fix --audit-level=high
         working-directory: apps/web
       - name: Check frontend dependency audit
         run: npm audit --audit-level=high
