@@ -4,14 +4,6 @@ export interface GoogleBooksSource {
   isbn: string | null;
 }
 
-export interface GoogleBooksCatalogMatch {
-  id: string;
-  title: string;
-  author: string | null;
-  mediaType: string | null;
-  catalogUrl: string | null;
-}
-
 export interface GoogleBooksSuggestion {
   id: string;
   title: string;
@@ -20,7 +12,6 @@ export interface GoogleBooksSuggestion {
   publishedDate: string | null;
   thumbnail: string | null;
   infoLink: string | null;
-  authorsInCatalog: GoogleBooksCatalogMatch[];
 }
 
 interface GoogleVolume {
@@ -41,42 +32,12 @@ interface GoogleVolumesResponse {
   items?: GoogleVolume[];
 }
 
-interface CatalogRow {
-  source_item_id: string;
-  title: string;
-  author: string | null;
-  isbn?: string | null;
-  catalog_url: string | null;
-}
-
 function normalizeIsbn(value: string): string {
   return value.toUpperCase().replace(/[^0-9X]/g, "");
 }
 
 function normalizeText(value: string): string {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("de");
-}
-
-function normalizeAuthor(value: string): string {
-  return normalizeText(value)
-    .replace(/[,;]/g, " ")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .sort()
-    .join(" ");
-}
-
-function safeCatalogUrl(rawJson: string): string | null {
-  try {
-    const url = (JSON.parse(rawJson) as { url?: unknown }).url;
-    return typeof url === "string" &&
-      url.startsWith("https://ludesch.litkatalog.eu/litterare/manDetail/")
-      ? url
-      : null;
-  } catch {
-    return null;
-  }
 }
 
 async function googleGet<T>(url: URL): Promise<T> {
@@ -133,43 +94,6 @@ async function findGoogleVolume(
   }
   if (successfulQueries === 0 && lastError) throw lastError;
   return null;
-}
-
-async function findCatalogAuthorBooks(
-  db: D1Database,
-  libraryId: string,
-  authors: string[]
-): Promise<GoogleBooksCatalogMatch[]> {
-  const matches = new Map<string, GoogleBooksCatalogMatch>();
-
-  for (const author of authors) {
-    const tokens = normalizeAuthor(author).split(/\s+/).filter(token => token.length > 1);
-    if (!tokens.length) continue;
-    const authorParts = author.trim().split(/\s+/).filter(Boolean);
-    const surname = authorParts[authorParts.length - 1] ?? "";
-    if (surname.length < 2) continue;
-
-    const rows = await db.prepare(`
-      SELECT source_item_id, title, author, media_type, raw_json
-      FROM catalog_items
-      WHERE library_id = ? AND author LIKE ? COLLATE NOCASE
-    `).bind(libraryId, `%${surname}%`).all<CatalogRow & { media_type: string | null; raw_json: string }>();
-
-    for (const row of rows.results) {
-      if (!row.author) continue;
-      const catalogTokens = new Set(normalizeAuthor(row.author).split(/\s+/));
-      if (!tokens.every(token => catalogTokens.has(token))) continue;
-      matches.set(row.source_item_id, {
-        id: row.source_item_id,
-        title: row.title,
-        author: row.author,
-        mediaType: row.media_type,
-        catalogUrl: safeCatalogUrl(row.raw_json)
-      });
-    }
-  }
-
-  return [...matches.values()].sort((a, b) => a.title.localeCompare(b.title, "de"));
 }
 
 /**
@@ -235,8 +159,6 @@ export async function getGoogleBooksRecommendations(
     if (normalizeText(info.title) === normalizeText(source.title)) continue;
     seen.add(volume.id);
 
-    const authorsInCatalog = await findCatalogAuthorBooks(db, libraryId, info.authors ?? []);
-
     suggestions.push({
       id: volume.id,
       title: info.title,
@@ -244,8 +166,7 @@ export async function getGoogleBooksRecommendations(
       description: info.description ?? null,
       publishedDate: info.publishedDate ?? null,
       thumbnail: info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail ?? null,
-      infoLink: info.infoLink ?? null,
-      authorsInCatalog
+      infoLink: info.infoLink ?? null
     });
   }
   return suggestions;
