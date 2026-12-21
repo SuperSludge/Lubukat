@@ -424,7 +424,12 @@ async function getHtmlWithRetry(url: string, attempts = 4) {
 }
 
 async function catalogFull() {
-  const pageCount = 505;
+  const maxPages = Number(process.env.MAX_PAGES ?? "0");
+  if (!Number.isInteger(maxPages) || maxPages < 0 || maxPages > 505) {
+    throw new Error("MAX_PAGES must be an integer between 0 and 505 (0 = complete catalog).");
+  }
+  const pageCount = maxPages === 0 ? 505 : maxPages;
+  const limitedRun = maxPages > 0;
   const pageDelayMs = 200;
   const detailDelayMs = 250;
   const concurrency = 4;
@@ -432,7 +437,7 @@ async function catalogFull() {
   const listingStartedAt = Date.now();
   let advertisedCount: string | null = null;
 
-  console.log(JSON.stringify({ phase: "listing-pages", pageCount, pageDelayMs }));
+  console.log(JSON.stringify({ phase: "listing-pages", pageCount, limitedRun, pageDelayMs }));
   for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
     const url = new URL(SEARCH);
     url.searchParams.set("page", String(pageIndex));
