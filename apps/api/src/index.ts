@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { getGoogleBooksRecommendations } from "./google-books";
 
-interface Env { DB: D1Database }
+interface Env { DB: D1Database; GOOGLE_BOOKS_API_KEY?: string }
 interface CatalogRow {
   library_id: string; source_item_id: string; title: string; media_type: string | null;
   author: string | null; isbn: string | null; description: string | null; cover_url: string | null;
@@ -102,6 +103,42 @@ app.get("/api/recommendations", async (c) => {
     };
   });
   return c.json({ library, source, recommendations });
+});
+
+app.get("/api/google-books/recommendations", async (c) => {
+  const libraryId = c.req.query("library");
+  const itemId = c.req.query("itemId");
+  const library = await activeLibrary(c.env.DB, libraryId);
+  if (!library) return c.json({ error: "Bücherei nicht gefunden." }, 404);
+  if (!itemId) return c.json({ error: "itemId fehlt." }, 400);
+
+  const source = await c.env.DB.prepare(`
+    SELECT title, author, isbn FROM catalog_items
+    WHERE library_id = ? AND source_item_id = ?
+  `).bind(libraryId, itemId).first<{ title: string; author: string | null; isbn: string | null }>();
+  if (!source) return c.json({ error: "Medium nicht gefunden." }, 404);
+
+  if (!c.env.GOOGLE_BOOKS_API_KEY) {
+    return c.json({ configured: false, recommendations: [] });
+  }
+
+  try {
+    const existing = await c.env.DB.prepare(`
+      SELECT target_item_id FROM recommendations
+      WHERE library_id = ? AND source_item_id = ?
+    `).bind(libraryId, itemId).all<{ target_item_id: string }>();
+    const excludedCatalogIds = new Set([
+      itemId,
+      ...existing.results.map(row => row.target_item_id)
+    ]);
+    const recommendations = await getGoogleBooksRecommendations(
+      c.env.DB, libraryId!, source, c.env.GOOGLE_BOOKS_API_KEY, excludedCatalogIds
+    );
+    return c.json({ configured: true, recommendations });
+  } catch (error) {
+    console.error("Google Books recommendation request failed", error);
+    return c.json({ error: "Google-Books-Vorschläge konnten derzeit nicht geladen werden." }, 502);
+  }
 });
 
 app.notFound((c) => c.json({ error: "Route nicht gefunden." }, 404));
