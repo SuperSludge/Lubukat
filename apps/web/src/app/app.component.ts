@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.service';
+import { CatalogApiService, CatalogItem, GoogleBooksSuggestion, Recommendation } from './catalog-api.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [CommonModule],
-  styles: [`.recommendation{display:block;border-radius:8px;padding:12px 10px;margin:0 -10px;transition:background .15s ease}.recommendation:hover{background:#eeeee7}.recommendation-select{display:flex;align-items:flex-start;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.recommendation-select:focus-visible,.catalog-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.catalog-link{display:inline-block;margin:8px 0 0 31px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.catalog-link:hover{color:#284b37}.result-row{display:block;padding:12px 0;border-bottom:1px solid #e8e8e1}.result-select{display:flex;align-items:center;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.result-select:focus-visible,.result-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.result-link{display:inline-block;margin:7px 0 0 65px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.result-link:hover{color:#284b37}.match-details{margin:9px 0 0 31px;font-size:12px;color:#536052}.match-details summary{cursor:pointer;font-weight:650;color:#526d55}.match-list{display:grid;gap:8px;margin-top:9px}.match-row{display:grid;grid-template-columns:1fr auto;gap:3px 12px}.match-row strong{font-size:12px}.match-row small{grid-column:1/-1;color:#777;line-height:1.4}.match-track{grid-column:1/-1;height:5px;background:#e8e9e3;border-radius:8px;overflow:hidden}.match-fill{height:100%;background:#789477;border-radius:8px}`],
+  styles: [`.recommendation{display:block;border-radius:8px;padding:12px 10px;margin:0 -10px;transition:background .15s ease}.recommendation:hover{background:#eeeee7}.recommendation-select{display:flex;align-items:flex-start;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.recommendation-select:focus-visible,.catalog-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.catalog-link{display:inline-block;margin:8px 0 0 31px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.catalog-link:hover{color:#284b37}.result-row{display:block;padding:12px 0;border-bottom:1px solid #e8e8e1}.result-select{display:flex;align-items:center;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.result-select:focus-visible,.result-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.result-link{display:inline-block;margin:7px 0 0 65px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.result-link:hover{color:#284b37}.match-details{margin:9px 0 0 31px;font-size:12px;color:#536052}.match-details summary{cursor:pointer;font-weight:650;color:#526d55}.match-list{display:grid;gap:8px;margin-top:9px}.match-row{display:grid;grid-template-columns:1fr auto;gap:3px 12px}.match-row strong{font-size:12px}.match-row small{grid-column:1/-1;color:#777;line-height:1.4}.match-track{grid-column:1/-1;height:5px;background:#e8e9e3;border-radius:8px;overflow:hidden}.match-fill{height:100%;background:#789477;border-radius:8px}.google-section{margin-top:38px;padding-top:26px;border-top:1px solid #e8e8e1}.google-card{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid #e8e8e1}.google-copy{min-width:0;flex:1}.google-copy h3{margin:0 0 4px;font-size:15px;line-height:1.35}.google-copy p{margin:0 0 7px;color:#62665e;font-size:12px;line-height:1.5}.google-copy .description{margin-top:8px}.google-status{display:inline-block;margin-top:8px;font-size:11px;font-weight:650;color:#62665e}.google-status.present{color:#426d49}.google-link{display:inline-block;margin-top:8px;margin-right:12px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.google-cover{width:54px;height:76px;flex:0 0 54px;object-fit:cover;border-radius:3px;background:#e8e8e1}.google-heading{display:flex;justify-content:space-between;align-items:end;gap:12px}.google-heading .eyebrow{margin-bottom:5px}.google-heading h2{margin:0}`],
   template: `
     <main class="shell">
       <header class="topbar">
@@ -96,6 +96,33 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
           </article>
         </div>
         <p class="empty" *ngIf="!loading && !recommendations.length && !error">Für dieses Medium wurden keine Empfehlungen gefunden.</p>
+
+        <section class="google-section" *ngIf="googleConfigured || googleLoading || googleError || googleRecommendations.length">
+          <div class="google-heading"><div><p class="eyebrow">GOOGLE BOOKS</p><h2>Weitere Buchtipps</h2></div></div>
+          <p class="hint" *ngIf="googleLoading">Google Books sucht weitere passende Bücher …</p>
+          <p class="hint" *ngIf="googleError">{{googleError}}</p>
+          <article class="google-card" *ngFor="let suggestion of googleRecommendations">
+            <img *ngIf="suggestion.thumbnail" class="google-cover" [src]="suggestion.thumbnail" [alt]="'Cover: ' + suggestion.title" loading="lazy">
+            <span *ngIf="!suggestion.thumbnail" class="cover small no-cover">L</span>
+            <div class="google-copy">
+              <h3>{{suggestion.title}}</h3>
+              <p>{{suggestion.authors.join(', ') || 'Autor:in unbekannt'}}<span *ngIf="suggestion.publishedDate"> · {{suggestion.publishedDate}}</span></p>
+              <p class="description" *ngIf="suggestion.description">{{shortDescription(suggestion.description)}}</p>
+              <span class="google-status present" *ngIf="suggestion.availability === 'in_catalog'">Im Katalog vorhanden</span>
+              <span class="google-status" *ngIf="suggestion.availability === 'not_in_catalog'">Nicht im Katalog gefunden</span>
+              <span class="google-status" *ngIf="suggestion.availability === 'unknown'">Katalogzuordnung nicht sicher</span>
+              <a *ngIf="suggestion.catalogMatch?.catalogUrl" class="google-link"
+                [href]="suggestion.catalogMatch?.catalogUrl" target="_blank" rel="noopener noreferrer">
+                Im Litera-Katalog öffnen ↗
+              </a>
+              <a *ngIf="suggestion.infoLink" class="google-link" [href]="suggestion.infoLink"
+                target="_blank" rel="noopener noreferrer">Bei Google Books ansehen ↗</a>
+            </div>
+          </article>
+          <p class="empty" *ngIf="!googleLoading && !googleError && googleConfigured && !googleRecommendations.length">
+            Google Books hat keine zusätzlichen Vorschläge geliefert.
+          </p>
+        </section>
       </section>
       <footer>Ein Projekt für die <strong>Bücherei Ludesch</strong><span>·</span> Lubukat</footer>
     </main>
@@ -106,6 +133,11 @@ export class AppComponent {
   results: CatalogItem[] = [];
   selected: CatalogItem | null = null;
   recommendations: Recommendation[] = [];
+  googleRecommendations: GoogleBooksSuggestion[] = [];
+  googleConfigured = false;
+  googleLoading = false;
+  googleError = '';
+  private selectionVersion = 0;
   loading = false;
   error = '';
 
@@ -125,16 +157,41 @@ export class AppComponent {
   }
 
   async select(item: CatalogItem) {
+    const version = ++this.selectionVersion;
     this.selected = item; this.results = []; this.loading = true; this.error = ''; this.recommendations = [];
-    try {
-      const data = await this.catalogApi.recommendations(item.id);
+    this.googleRecommendations = []; this.googleConfigured = false; this.googleLoading = true; this.googleError = '';
+    const primary = this.catalogApi.recommendations(item.id).then(data => {
+      if (version !== this.selectionVersion) return;
       this.selected = data.source; this.recommendations = data.recommendations;
-    } catch (e) {
-      this.error = e instanceof Error ? e.message : 'Empfehlungen konnten nicht geladen werden.';
-    } finally { this.loading = false; }
+    }).catch(e => {
+      if (version === this.selectionVersion)
+        this.error = e instanceof Error ? e.message : 'Empfehlungen konnten nicht geladen werden.';
+    }).finally(() => {
+      if (version === this.selectionVersion) this.loading = false;
+    });
+    const google = this.catalogApi.googleBooksRecommendations(item.id).then(data => {
+      if (version !== this.selectionVersion) return;
+      this.googleConfigured = data.configured;
+      this.googleRecommendations = data.recommendations;
+    }).catch(e => {
+      if (version === this.selectionVersion)
+        this.googleError = e instanceof Error ? e.message : 'Google-Books-Vorschläge konnten nicht geladen werden.';
+    }).finally(() => {
+      if (version === this.selectionVersion) this.googleLoading = false;
+    });
+    await Promise.all([primary, google]);
   }
 
-  reset() { this.selected = null; this.recommendations = []; this.results = []; this.error = ''; }
+  shortDescription(value: string) {
+    return value.length > 240 ? value.slice(0, 237).trimEnd() + '…' : value;
+  }
+
+  reset() {
+    this.selectionVersion++;
+    this.selected = null; this.recommendations = []; this.googleRecommendations = [];
+    this.googleConfigured = false; this.googleLoading = false; this.googleError = '';
+    this.results = []; this.error = ''; this.loading = false;
+  }
 
   matchFactors(rec: Recommendation) {
     const labels: Record<string, string> = {
