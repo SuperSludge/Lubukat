@@ -97,7 +97,7 @@ export class AppComponent {
   onQuery(event: Event) { this.query = (event.target as HTMLInputElement).value; }
   async search() {
     if (this.query.trim().length < 2) return;
-    this.loading = true; this.error = ''; this.selected = null; this.recommendations = [];
+    this.loading = true; this.error = ''; this.selected = null; this.results = []; this.recommendations = [];
     try {
       const url = new URL('/api/catalog/search', this.apiUrl);
       url.searchParams.set('library', this.libraryId); url.searchParams.set('q', this.query.trim());
