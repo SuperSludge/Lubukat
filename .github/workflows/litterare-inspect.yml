@@ -1,11 +1,14 @@
 name: Inspect LITTERAre catalog
 
-# TEMPORARY: Run the catalog smoke test on every push to main.
-# Remove the push trigger once the importer is stable.
+# Run the catalog smoke test only when the LITTERAre extractor changes.
 on:
   push:
     branches:
       - main
+    paths:
+      - "tools/litterare-extractor/**"
+      - ".github/workflows/litterare-inspect.yml"
+      - ".github/workflows/litterare-full-import.yml"
   workflow_dispatch:
     inputs:
       query:
