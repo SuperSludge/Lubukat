@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 
-interface Env { DB: D1Database; CATALOG_IMPORT_SECRET?: string }
+interface Env { DB: D1Database }
 interface CatalogRow {
   library_id: string; source_item_id: string; title: string; media_type: string | null;
   author: string | null; isbn: string | null; description: string | null; cover_url: string | null;
@@ -11,32 +11,6 @@ const app = new Hono<{ Bindings: Env }>();
 app.use("/api/*", cors({ origin: "*" }));
 
 app.get("/api/health", (c) => c.json({ status: "ok", service: "lubukat-api" }));
-
-// Catalog activation is executed through D1 batch(), which provides an atomic transaction.
-app.post("/api/internal/catalog/activate", async (c) => {
-  const secret = c.env.CATALOG_IMPORT_SECRET;
-  if (!secret || c.req.header("Authorization") !== `Bearer ${secret}`) return c.json({ error: "Unauthorized" }, 401);
-  const body = await c.req.json<{ batchId?: string; expectedRows?: number; snapshotId?: string }>();
-  const batchId = body.batchId ?? "";
-  const expectedRows = body.expectedRows;
-  if (!/^[A-Za-z0-9_-]{1,80}$/.test(batchId) || !Number.isSafeInteger(expectedRows) || (expectedRows ?? 0) < 1) return c.json({ error: "Invalid activation request" }, 400);
-  const db = c.env.DB;
-  try {
-    await db.batch([
-      db.prepare(`INSERT INTO catalog_import_guard (batch_id, valid) SELECT ?, CASE WHEN COUNT(*) = ? THEN 1 ELSE 0 END FROM catalog_items_staging WHERE batch_id = ? AND library_id = 'ludesch'`).bind(batchId, expectedRows, batchId),
-      db.prepare("DELETE FROM recommendations WHERE library_id = 'ludesch'"),
-      db.prepare("DELETE FROM catalog_items WHERE library_id = 'ludesch'"),
-      db.prepare(`INSERT INTO catalog_items (library_id, source_item_id, title, media_type, author, isbn, description, cover_url, subjects_json, systematik, raw_json) SELECT library_id, source_item_id, title, media_type, author, isbn, description, cover_url, subjects_json, systematik, raw_json FROM catalog_items_staging WHERE batch_id = ? AND library_id = 'ludesch'`).bind(batchId),
-      db.prepare("DELETE FROM catalog_items_staging WHERE batch_id = ? AND library_id = 'ludesch'").bind(batchId),
-      db.prepare("DELETE FROM catalog_import_guard WHERE batch_id = ?").bind(batchId)
-    ]);
-    return c.json({ ok: true, batchId, snapshotId: body.snapshotId ?? null, activatedRows: expectedRows });
-  } catch (error) {
-    console.error("Catalog activation failed", error);
-    return c.json({ error: "Catalog activation failed; previous active catalog was preserved." }, 500);
-  }
-});
-
 
 async function activeLibrary(db: D1Database, id: string | undefined) {
   if (!id) return null;
