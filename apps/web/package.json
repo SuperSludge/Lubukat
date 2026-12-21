@@ -2,7 +2,10 @@
   "name": "@ludera/web",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "start": "ng serve", "build": "ng build" },
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build"
+  },
   "dependencies": {
     "@angular/common": "^20.3.0",
     "@angular/compiler": "^20.3.0",
@@ -17,5 +20,8 @@
     "@angular/cli": "^20.3.0",
     "@angular/compiler-cli": "^20.3.0",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "vite": "^7.3.8"
   }
 }
