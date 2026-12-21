@@ -11,11 +11,22 @@ export interface CatalogItem {
   description?: string | null;
   catalogUrl?: string | null;
 }
+export interface RecommendationMatchDetail {
+  score: number;
+  sharedValues: string[];
+  sharedTerms: string[];
+  sharedTermCount: number;
+}
 export interface Recommendation {
   item: CatalogItem;
   contentScore: number;
   finalScore: number;
   reasons: { type: string; value?: string }[];
+  match: {
+    components: Record<string, number>;
+    details: Record<string, RecommendationMatchDetail>;
+    sameMediaType: boolean;
+  };
 }
 export interface RecommendationResult {
   source: CatalogItem;
