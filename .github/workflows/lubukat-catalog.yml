@@ -16,16 +16,10 @@ on:
         type: string
         required: false
       max_pages:
-        description: "Maximum catalog pages to fetch (0 = complete catalog; values above 0 run a staging-only test without activation)"
+        description: "Maximum catalog pages to fetch (0 = complete catalog; values above 0 import only those pages)"
         type: number
         required: true
         default: 0
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/lubukat-catalog.yml'
-      - 'tools/litterare-extractor/**'
-      - 'tools/catalog-importer/**'
 
 permissions:
   contents: write
@@ -161,24 +155,7 @@ jobs:
           test "$count" -gt 0
           echo "Loaded $count catalog chunks."
 
-      - name: Verify staged catalog rows in D1
-        id: staged
-        working-directory: apps/api
-        run: |
-          EXPECTED=$(node -p "require('../../data/catalog.json').books.length")
-          npx wrangler d1 execute lubukat --remote --command "SELECT COUNT(*) AS staged_rows FROM catalog_items_staging WHERE batch_id = '$CATALOG_BATCH_ID' AND library_id = 'ludesch';"
-          echo "expected_rows=$EXPECTED" >> "$GITHUB_OUTPUT"
-          echo "Verified staging query for $EXPECTED expected rows; inspect the D1 result above."
-
-      - name: Remove test rows without activating the catalog
-        if: env.MAX_PAGES != '0'
-        working-directory: apps/api
-        run: |
-          npx wrangler d1 execute lubukat --remote --command "DELETE FROM catalog_items_staging WHERE batch_id = '$CATALOG_BATCH_ID' AND library_id = 'ludesch';"
-          echo "Test import completed. Active catalog was not changed."
-
       - name: Atomically activate catalog through D1 batch API
-        if: env.MAX_PAGES == '0'
         env:
           CATALOG_IMPORT_SECRET: ${{ secrets.CATALOG_IMPORT_SECRET }}
           CATALOG_SNAPSHOT_ID: ${{ env.SNAPSHOT_TAG || steps.snapshot.outputs.snapshot_tag }}
