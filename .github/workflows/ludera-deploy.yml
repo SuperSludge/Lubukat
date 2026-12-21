@@ -35,7 +35,8 @@ jobs:
         working-directory: apps/api
 
       - name: Apply D1 migrations
-        run: npx wrangler d1 migrations apply ludera --remote --config apps/api/wrangler.toml
+        run: npx wrangler d1 migrations apply ludera --remote
+        working-directory: apps/api
 
       - name: Build catalog and recommendations
         run: node tools/catalog-importer/src/build-sql.mjs data/catalog.json data/catalog-import-sql 250
@@ -43,21 +44,23 @@ jobs:
       - name: Import catalog and recommendation chunks
         run: |
           count=0
-          for file in data/catalog-import-sql/*.sql; do
-            npx wrangler d1 execute ludera --remote --file "$file" --config apps/api/wrangler.toml >/dev/null
+          for file in ../../data/catalog-import-sql/*.sql; do
+            npx wrangler d1 execute ludera --remote --file "$file" >/dev/null
             count=$((count + 1))
             if [ $((count % 25)) -eq 0 ]; then echo "Imported $count SQL chunks"; fi
           done
           echo "Imported $count SQL chunks."
+        working-directory: apps/api
 
       - name: Deploy API
         id: api
         run: |
-          npx wrangler deploy --config apps/api/wrangler.toml 2>&1 | tee /tmp/worker-deploy.log
+          npx wrangler deploy 2>&1 | tee /tmp/worker-deploy.log
           api_url=$(grep -Eo 'https://[A-Za-z0-9.-]+\.workers\.dev' /tmp/worker-deploy.log | tail -1)
           test -n "$api_url" || (echo "Could not detect the deployed Worker URL." && exit 1)
           echo "api_url=$api_url" >> "$GITHUB_OUTPUT"
           echo "API: $api_url"
+        working-directory: apps/api
 
       - name: Install frontend dependencies
         run: npm install
@@ -74,8 +77,8 @@ jobs:
 
       - name: Create Pages project if needed
         run: npx wrangler pages project create ludera-web --production-branch main || true
-        working-directory: apps/web
+        working-directory: apps/api
 
       - name: Deploy frontend
-        run: npx wrangler pages deploy dist/ludera/browser --project-name ludera-web --branch main
-        working-directory: apps/web
+        run: npx wrangler pages deploy ../web/dist/ludera/browser --project-name ludera-web --branch main
+        working-directory: apps/api
