@@ -119,21 +119,23 @@ async function findCatalogMatch(
   volume: GoogleVolume
 ): Promise<{ status: GoogleBooksSuggestion["availability"]; match: GoogleBooksCatalogMatch | null }> {
   const info = volume.volumeInfo;
-  const identifiers = (info?.industryIdentifiers ?? [])
+  const identifiers = [...new Set((info?.industryIdentifiers ?? [])
     .map(item => normalizeIsbn(item.identifier ?? ""))
-    .filter(value => value.length === 10 || value.length === 13);
+    .filter(value => value.length === 10 || value.length === 13))];
 
-  if (identifiers.length) {
-    const placeholders = identifiers.map(() => "?").join(", ");
-    const row = await db.prepare(`
+  // ISBN is the strongest identifier. Normalize both sides in SQL so hyphens,
+  // spaces, an ISBN prefix and other formatting differences do not prevent a match.
+  for (const isbn of identifiers) {
+    const rows = await db.prepare(`
       SELECT source_item_id, title, author, raw_json
       FROM catalog_items
       WHERE library_id = ?
-        AND REPLACE(REPLACE(REPLACE(UPPER(isbn), '-', ''), ' ', ''), 'ISBN', '')
-          IN (${placeholders})
-      LIMIT 1
-    `).bind(libraryId, ...identifiers).first<Omit<CatalogRow, "catalog_url"> & { raw_json: string }>();
-    if (row) {
+        AND REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(UPPER(isbn), '-', ''), ' ', ''), 'ISBN', ''), ':', ''), '.', '') = ?
+      LIMIT 2
+    `).bind(libraryId, isbn).all<Omit<CatalogRow, "catalog_url"> & { raw_json: string }>();
+
+    if (rows.results.length === 1) {
+      const row = rows.results[0];
       return {
         status: "in_catalog",
         match: {
@@ -144,19 +146,27 @@ async function findCatalogMatch(
         }
       };
     }
+    if (rows.results.length > 1) {
+      // Do not arbitrarily choose when the same ISBN occurs on multiple entries.
+      return { status: "unknown", match: null };
+    }
   }
 
+  // Without an ISBN match, use exact normalized title + author as a fallback.
   const title = info?.title?.trim();
   const authors = info?.authors ?? [];
   if (title && authors.length) {
+    const normalizedTitle = normalizeText(title);
     for (const author of authors.slice(0, 3)) {
-      const row = await db.prepare(`
+      const rows = await db.prepare(`
         SELECT source_item_id, title, author, raw_json
         FROM catalog_items
-        WHERE library_id = ? AND title = ? COLLATE NOCASE AND author = ? COLLATE NOCASE
-        LIMIT 1
-      `).bind(libraryId, title, author).first<Omit<CatalogRow, "catalog_url"> & { raw_json: string }>();
-      if (row) {
+        WHERE library_id = ? AND LOWER(TRIM(title)) = ? AND LOWER(TRIM(author)) = ?
+        LIMIT 2
+      `).bind(libraryId, normalizedTitle, normalizeText(author)).all<Omit<CatalogRow, "catalog_url"> & { raw_json: string }>();
+
+      if (rows.results.length === 1) {
+        const row = rows.results[0];
         return {
           status: "in_catalog",
           match: {
@@ -167,6 +177,7 @@ async function findCatalogMatch(
           }
         };
       }
+      if (rows.results.length > 1) return { status: "unknown", match: null };
     }
     return { status: identifiers.length ? "unknown" : "not_in_catalog", match: null };
   }
