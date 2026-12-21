@@ -6,7 +6,7 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
   selector: 'app-root',
   standalone: true,
   imports: [CommonModule],
-  styles: [`.recommendation[role="button"]{cursor:pointer;border-radius:8px;padding-left:10px;padding-right:10px;margin-left:-10px;margin-right:-10px;transition:background .15s ease}.recommendation[role="button"]:hover{background:#eeeee7}.recommendation[role="button"]:focus-visible{outline:2px solid #71896f;outline-offset:2px}`],
+  styles: [`.recommendation{border-radius:8px;padding:12px 10px;margin:0 -10px;transition:background .15s ease}.recommendation:hover{background:#eeeee7}.recommendation-select{display:flex;align-items:flex-start;gap:13px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.recommendation-select:focus-visible,.catalog-link:focus-visible{outline:2px solid #71896f;outline-offset:3px;border-radius:4px}.catalog-link{display:inline-block;margin:8px 0 0 31px;color:#526d55;font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.catalog-link:hover{color:#284b37}`],
   template: `
     <main class="shell">
       <header class="topbar">
@@ -56,20 +56,23 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
         <div class="section-heading recommendation-heading"><div><p class="eyebrow">FÜR DICH ENTDECKT</p><h2>Das könnte dir auch gefallen</h2></div></div>
         <p class="hint" *ngIf="loading">Wir suchen passende Medien im Katalog …</p>
         <div class="recommendations" *ngIf="recommendations.length">
-          <article class="recommendation" *ngFor="let rec of recommendations; let i = index"
-            role="button" tabindex="0"
-            [attr.aria-label]="'Empfehlungen für ' + rec.item.title + ' anzeigen'"
-            (click)="select(rec.item)"
-            (keydown.enter)="select(rec.item)"
-            (keydown.space)="$event.preventDefault(); select(rec.item)">
-            <span class="rank">{{(i+1).toString().padStart(2,'0')}}</span>
-            <span class="cover" [class.no-cover]="!rec.item.cover">
-              <img *ngIf="rec.item.cover" [src]="rec.item.cover" [alt]="'Cover: ' + rec.item.title" loading="lazy">
-              <span *ngIf="!rec.item.cover">L</span>
-            </span>
-            <div class="rec-copy"><h3>{{rec.item.title}}</h3><p>{{rec.item.author || 'Autor:in unbekannt'}}</p>
-              <span class="pill" [class.other-type]="rec.item.mediaType !== selected.mediaType">{{rec.item.mediaType || 'Medium'}}</span>
-              <small class="reason">{{reasonText(rec)}}</small></div>
+          <article class="recommendation" *ngFor="let rec of recommendations; let i = index">
+            <button class="recommendation-select" type="button"
+              [attr.aria-label]="'Empfehlungen für ' + rec.item.title + ' anzeigen'"
+              (click)="select(rec.item)">
+              <span class="rank">{{(i+1).toString().padStart(2,'0')}}</span>
+              <span class="cover" [class.no-cover]="!rec.item.cover">
+                <img *ngIf="rec.item.cover" [src]="rec.item.cover" [alt]="'Cover: ' + rec.item.title" loading="lazy">
+                <span *ngIf="!rec.item.cover">L</span>
+              </span>
+              <span class="rec-copy"><h3>{{rec.item.title}}</h3><p>{{rec.item.author || 'Autor:in unbekannt'}}</p>
+                <span class="pill" [class.other-type]="rec.item.mediaType !== selected.mediaType">{{rec.item.mediaType || 'Medium'}}</span>
+                <small class="reason">{{reasonText(rec)}}</small></span>
+            </button>
+            <a *ngIf="rec.item.catalogUrl" class="catalog-link" [href]="rec.item.catalogUrl"
+              target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">
+              Im Literaia-Katalog ansehen ↗
+            </a>
           </article>
         </div>
         <p class="empty" *ngIf="!loading && !recommendations.length && !error">Für dieses Medium wurden keine Empfehlungen gefunden.</p>
