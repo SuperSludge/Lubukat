@@ -46,3 +46,20 @@ Vor dem Frontend-Test in `src/app/app.component.ts` `apiUrl` auf die lokale Work
 ## Mehrere Büchereien
 
 Die API verlangt bei jeder Katalog- und Empfehlungsanfrage den Bücherei-Schlüssel. Der erste Seed ist `ludesch`. Import und Datenbank-Schema verwenden zusammengesetzte Schlüssel aus Bücherei-ID und Quell-ID.
+
+## Cloudflare-Deployment
+
+Der manuelle Workflow `.github/workflows/ludera-deploy.yml` deployed API und Angular-App inklusive D1-Import. Dafür müssen einmalig folgende Werte im GitHub-Repository hinterlegt werden:
+
+**Repository Secrets**
+- `CLOUDFLARE_API_TOKEN`: API-Token mit Account-Rechten für Workers Scripts (Edit), D1 (Edit) und Cloudflare Pages (Edit).
+
+**Repository Variables**
+- `CLOUDFLARE_ACCOUNT_ID`: Cloudflare Account-ID.
+- `D1_DATABASE_ID`: ID einer zuvor im Cloudflare-Dashboard angelegten D1-Datenbank mit dem Namen `ludera`.
+
+Das Token nicht in den Quellcode, in eine Issue oder in diesen Chat schreiben. Die D1-Datenbank einmalig im Cloudflare-Dashboard erstellen und ihre ID als GitHub-Variable speichern. Danach in GitHub unter **Actions → Ludera – deploy to Cloudflare → Run workflow** starten.
+
+Der Workflow wendet Migrationen an, berechnet die Empfehlungen offline, importiert Katalog und Empfehlungen in D1, deployed den Worker, baut Angular mit der Worker-URL und deployed die Pages-App.
+
+Die erste vollständige Empfehlungsberechnung kann einige Zeit dauern. Folge-Deployments berechnen und importieren den Katalog derzeit ebenfalls vollständig neu.
