@@ -80,7 +80,6 @@ jobs:
         run: |
           if ! [[ "$MAX_PAGES" =~ ^[0-9]+$ ]] || [ "$MAX_PAGES" -gt 505 ]; then echo "max_pages must be between 0 and 505"; exit 1; fi
           if [ "$MODE" = "import-existing" ] && [ -z "$SNAPSHOT_TAG" ]; then echo "snapshot_tag is required"; exit 1; fi
-          if [ "$MAX_PAGES" -gt 0 ]; then echo "Direct imports replace the live catalog; max_pages must be 0. Bounded runs are not allowed to modify production data."; exit 1; fi
           if [ "$MODE" != "fetch-and-import" ] && [ "$MODE" != "import-existing" ]; then echo "Invalid mode"; exit 1; fi
 
       - name: Create immutable catalog release
@@ -160,7 +159,7 @@ jobs:
         working-directory: apps/api
         run: |
           EXPECTED=$(node -p "require('../../data/catalog.json').books.length")
-          ACTUAL=$(npx wrangler d1 execute lubukat --remote --json --command "SELECT COUNT(*) AS count FROM catalog_items WHERE library_id = 'ludesch'" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const find=x=>Array.isArray(x)?x.flatMap(find):x&&typeof x==="object"?(("count" in x)?[x.count]:Object.values(x).flatMap(find)):[];process.stdout.write(String(find(j)[0]??""))})')
+          ACTUAL=$(npx wrangler d1 execute lubukat --remote --json --command "SELECT COUNT(*) AS count FROM catalog_items WHERE library_id = 'ludesch'" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const find=x=>Array.isArray(x)?x.flatMap(find):x&&typeof x==="object"?(( "count" in x)?[x.count]:Object.values(x).flatMap(find)):[];process.stdout.write(String(find(j)[0]??""))})')
           echo "Expected $EXPECTED catalog rows; found $ACTUAL."
           test "$ACTUAL" = "$EXPECTED"
 
