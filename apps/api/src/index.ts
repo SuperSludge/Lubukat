@@ -1,6 +1,5 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { recommend, buildCorpusStats } from "../../../tools/recommender/src/recommender.mjs";
 
 interface Env { DB: D1Database }
 interface CatalogRow {
@@ -15,7 +14,8 @@ app.get("/api/health", (c) => c.json({ status: "ok", service: "ludera-api" }));
 
 async function activeLibrary(db: D1Database, id: string | undefined) {
   if (!id) return null;
-  return db.prepare("SELECT id, name FROM libraries WHERE id = ? AND enabled = 1").bind(id).first<{id:string;name:string}>();
+  return db.prepare("SELECT id, name FROM libraries WHERE id = ? AND enabled = 1")
+    .bind(id).first<{id:string;name:string}>();
 }
 function parseRow(row: CatalogRow) {
   const raw = JSON.parse(row.raw_json);
@@ -57,17 +57,26 @@ app.get("/api/recommendations", async (c) => {
   const library = await activeLibrary(c.env.DB, libraryId);
   if (!library) return c.json({ error: "Bücherei nicht gefunden." }, 404);
   if (!itemId) return c.json({ error: "itemId fehlt." }, 400);
-
-  const [sourceRow, rows] = await Promise.all([
-    c.env.DB.prepare("SELECT * FROM catalog_items WHERE library_id = ? AND source_item_id = ?")
-      .bind(libraryId, itemId).first<CatalogRow>(),
-    c.env.DB.prepare("SELECT * FROM catalog_items WHERE library_id = ?").bind(libraryId).all<CatalogRow>()
-  ]);
-  if (!sourceRow) return c.json({ error: "Medium nicht gefunden." }, 404);
-  const catalog = rows.results.map(parseRow);
-  const source = catalog.find(item => String(item.id) === itemId)!;
-  const stats = buildCorpusStats(catalog);
-  const recommendations = recommend(source, catalog, { limit: 10, corpusStats: stats });
+  const result = await c.env.DB.prepare(`
+    SELECT c.source_item_id AS id, c.title, c.media_type AS mediaType, c.author,
+      c.isbn, c.cover_url AS cover, r.content_score AS contentScore,
+      r.final_score AS finalScore, r.position, r.reasons_json AS reasonsJson
+    FROM recommendations r
+    JOIN catalog_items c ON c.library_id = r.library_id AND c.source_item_id = r.target_item_id
+    WHERE r.library_id = ? AND r.source_item_id = ?
+    ORDER BY r.position
+  `).bind(libraryId, itemId).all();
+  const source = await c.env.DB.prepare(`
+    SELECT source_item_id AS id, title, media_type AS mediaType, author, isbn,
+      cover_url AS cover, description
+    FROM catalog_items WHERE library_id = ? AND source_item_id = ?
+  `).bind(libraryId, itemId).first();
+  if (!source) return c.json({ error: "Medium nicht gefunden." }, 404);
+  const recommendations = result.results.map((row: Record<string, unknown>) => ({
+    item: { id: row.id, title: row.title, mediaType: row.mediaType, author: row.author, isbn: row.isbn, cover: row.cover },
+    contentScore: row.contentScore, finalScore: row.finalScore,
+    reasons: JSON.parse(String(row.reasonsJson ?? "[]"))
+  }));
   return c.json({ library, source, recommendations });
 });
 
