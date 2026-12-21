@@ -43,13 +43,13 @@ app.get("/api/catalog/search", async (c) => {
   if (!q || q.length < 2) return c.json({ error: "Suchbegriff muss mindestens 2 Zeichen lang sein." }, 400);
   const library = await activeLibrary(c.env.DB, libraryId);
   if (!library) return c.json({ error: "Bücherei nicht gefunden." }, 404);
-  const term = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+  const term = `%${q}%`;
   const result = await c.env.DB.prepare(`
     SELECT source_item_id AS id, title, media_type AS mediaType, author, isbn,
       cover_url AS cover, raw_json AS rawJson
     FROM catalog_items
-    WHERE library_id = ? AND (title LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')
-    ORDER BY CASE WHEN title LIKE ? ESCAPE '\\' THEN 0 ELSE 1 END, title COLLATE NOCASE
+    WHERE library_id = ? AND (title LIKE ? OR author LIKE ? OR description LIKE ?)
+    ORDER BY CASE WHEN title LIKE ? THEN 0 ELSE 1 END, title COLLATE NOCASE
     LIMIT 30
   `).bind(libraryId, term, term, term, term).all();
   const items = result.results.map((row: Record<string, unknown>) => {
