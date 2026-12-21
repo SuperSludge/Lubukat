@@ -126,9 +126,10 @@ function matchDetails(left, right, components) {
     const leftTerms = documentTerms(left, field);
     const rightTerms = documentTerms(right, field);
     const commonTerms = [...leftTerms].filter(term => rightTerms.has(term)).sort();
+    const commonValues = field === "title" || field === "description" ? [] : sharedValues(left, right, field);
     return [field, {
       score,
-      sharedValues: sharedValues(left, right, field),
+      sharedValues: commonValues,
       sharedTerms: commonTerms.slice(0, 12),
       sharedTermCount: commonTerms.length
     }];
