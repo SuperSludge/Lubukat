@@ -1,18 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
-interface CatalogItem {
-  id: string;
-  title: string;
-  mediaType?: string | null;
-  author?: string | null;
-  isbn?: string | null;
-  cover?: string | null;
-  description?: string | null;
-}
-interface Recommendation { item: CatalogItem; contentScore: number; finalScore: number; reasons: {type:string;value?:string}[]; }
-interface SearchResponse { items: CatalogItem[]; }
-interface RecommendationResponse { source: CatalogItem; recommendations: Recommendation[]; }
+import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.service';
 
 @Component({
   selector: 'app-root',
@@ -85,8 +73,6 @@ interface RecommendationResponse { source: CatalogItem; recommendations: Recomme
   `,
 })
 export class AppComponent {
-  private readonly apiUrl = 'http://localhost:8787';
-  private readonly libraryId = 'ludesch';
   query = '';
   results: CatalogItem[] = [];
   selected: CatalogItem | null = null;
@@ -94,34 +80,33 @@ export class AppComponent {
   loading = false;
   error = '';
 
+  constructor(private readonly catalogApi: CatalogApiService) {}
+
   onQuery(event: Event) { this.query = (event.target as HTMLInputElement).value; }
+
   async search() {
     if (this.query.trim().length < 2) return;
     this.loading = true; this.error = ''; this.selected = null; this.results = []; this.recommendations = [];
     try {
-      const url = new URL('/api/catalog/search', this.apiUrl);
-      url.searchParams.set('library', this.libraryId); url.searchParams.set('q', this.query.trim());
-      const response = await fetch(url);
-      const data = await response.json() as SearchResponse & {error?:string};
-      if (!response.ok) throw new Error(data.error || 'Die Suche ist fehlgeschlagen.');
-      this.results = data.items;
+      this.results = await this.catalogApi.search(this.query.trim());
       if (!this.results.length) this.error = 'Keine Treffer gefunden. Versuche einen anderen Suchbegriff.';
-    } catch (e) { this.error = e instanceof Error ? e.message : 'Die API ist derzeit nicht erreichbar.'; }
-    finally { this.loading = false; }
+    } catch (e) {
+      this.error = e instanceof Error ? e.message : 'Die API ist derzeit nicht erreichbar.';
+    } finally { this.loading = false; }
   }
+
   async select(item: CatalogItem) {
     this.selected = item; this.results = []; this.loading = true; this.error = ''; this.recommendations = [];
     try {
-      const url = new URL('/api/recommendations', this.apiUrl);
-      url.searchParams.set('library', this.libraryId); url.searchParams.set('itemId', item.id);
-      const response = await fetch(url);
-      const data = await response.json() as RecommendationResponse & {error?:string};
-      if (!response.ok) throw new Error(data.error || 'Empfehlungen konnten nicht geladen werden.');
+      const data = await this.catalogApi.recommendations(item.id);
       this.selected = data.source; this.recommendations = data.recommendations;
-    } catch (e) { this.error = e instanceof Error ? e.message : 'Empfehlungen konnten nicht geladen werden.'; }
-    finally { this.loading = false; }
+    } catch (e) {
+      this.error = e instanceof Error ? e.message : 'Empfehlungen konnten nicht geladen werden.';
+    } finally { this.loading = false; }
   }
+
   reset() { this.selected = null; this.recommendations = []; this.results = []; this.error = ''; }
+
   reasonText(rec: Recommendation) {
     const labels = rec.reasons.map(r => r.type === 'shared_subject' ? 'Thema: ' + r.value :
       r.type === 'shared_interest' ? 'Interesse: ' + r.value :
