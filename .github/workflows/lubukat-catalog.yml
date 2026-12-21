@@ -148,7 +148,7 @@ jobs:
         working-directory: apps/api
         run: |
           count=0
-          for file in ../../data/catalog-import-sql/*-stage-catalog.sql; do
+          for file in ../../data/catalog-import-sql/*-catalog.sql; do
             npx wrangler d1 execute lubukat --remote --file "$file" >/dev/null
             count=$((count + 1))
             if [ $((count % 25)) -eq 0 ]; then echo "Loaded $count catalog chunks"; fi
