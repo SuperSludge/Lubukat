@@ -195,18 +195,25 @@ async function findCatalogMatch(
   if (title && authors.length) {
     const titleAuthorMatches = new Map<string, CatalogRow & { raw_json: string }>();
     const normalizedTitle = normalizeCatalogTitle(title);
-    const titleNeedle = normalizedTitle.slice(0, Math.min(normalizedTitle.length, 48));
-    const rows = titleNeedle.length >= 12
+    // Search by a distinctive title token first; punctuation in catalog titles
+    // must not prevent SQL LIKE from finding the candidate row.
+    const titleNeedle = normalizedTitle.split(/\\s+/)
+      .filter(token => token.length >= 8)
+      .sort((a, b) => b.length - a.length)[0] ?? "";
+    const rows = titleNeedle
       ? await db.prepare(`
           SELECT source_item_id, title, author, isbn, raw_json
           FROM catalog_items
           WHERE library_id = ? AND title LIKE ?
-          LIMIT 50
+          LIMIT 100
         `).bind(libraryId, `%${titleNeedle}%`).all<CatalogRow & { raw_json: string }>()
       : { results: [] as (CatalogRow & { raw_json: string })[] };
     for (const row of rows.results) {
       if (normalizeCatalogTitle(row.title) !== normalizedTitle || !row.author) continue;
-      if (authors.slice(0, 3).some(author => normalizeAuthor(row.author!) === normalizeAuthor(author))) {
+      const catalogAuthorTokens = new Set(normalizeAuthor(row.author).split(/\\s+/));
+      if (authors.slice(0, 3).some(author =>
+        normalizeAuthor(author).split(/\\s+/).every(token => catalogAuthorTokens.has(token))
+      )) {
         titleAuthorMatches.set(row.source_item_id, row);
       }
     }
