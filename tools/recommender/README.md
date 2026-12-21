@@ -1,4 +1,4 @@
-# Ludera recommender prototype
+# Lubukat recommender prototype
 
 A dependency-free, deterministic content-based recommender. It consumes records from `data/catalog.json` and is intentionally separate from the LITTERAre extractor.
 
