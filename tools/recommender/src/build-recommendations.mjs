@@ -56,6 +56,9 @@ for (let i = 0; i < records.length; i++) {
 
 await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
+if (statements.length === 0) {
+  await writeFile(`${outputDir}/000-stage-recommendations.sql`, "-- No recommendation rows for this catalog.\\n");
+}
 for (let start = 0; start < statements.length; start += batchSize) {
   const chunk = statements.slice(start, start + batchSize);
   const file = `${String(Math.floor(start / batchSize) + 1).padStart(3, "0")}-stage-recommendations.sql`;
