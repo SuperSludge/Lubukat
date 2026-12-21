@@ -1,4 +1,4 @@
-# Ludera recommendation engine
+# Lubukat recommendation engine
 
 ## Product rule
 
