@@ -1,9 +1,9 @@
 {
-  "name": "@ludera/litterare-extractor",
+  "name": "@lubukat/litterare-extractor",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "LITTERAre catalog inspection and extraction tool for Ludera",
+  "description": "LITTERAre catalog inspection and extraction tool for Lubukat",
   "scripts": {
     "inspect": "tsx src/cli.ts inspect",
     "typecheck": "tsc --noEmit",
