@@ -1,6 +1,6 @@
 # LITTERAre Extractor
 
-Eigenständiges TypeScript-Tool zur Untersuchung und späteren Extraktion des öffentlichen LITTERAre-Katalogs für Ludera. Es läuft mit Node.js 22 oder neuer; GitHub Actions ist nur die Ausführungsumgebung.
+Eigenständiges TypeScript-Tool zur Untersuchung und späteren Extraktion des öffentlichen LITTERAre-Katalogs für Lubukat. Es läuft mit Node.js 22 oder neuer; GitHub Actions ist nur die Ausführungsumgebung.
 
 ## Befehle
 
