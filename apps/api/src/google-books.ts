@@ -67,17 +67,17 @@ function normalizeText(value: string): string {
 
 function normalizeCatalogTitle(value: string): string {
   return normalizeText(value)
-    .replace(/^\\s*\\d+\\s*\\/\\s*/, "")
+    .replace(/^\s*\d+\s*\/\s*/, "")
     .replace(/[’‘'"`]/g, "")
-    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
 
 function normalizeAuthor(value: string): string {
   return normalizeText(value)
     .replace(/[,;]/g, " ")
-    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
-    .split(/\\s+/)
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .split(/\s+/)
     .filter(Boolean)
     .sort()
     .join(" ");
