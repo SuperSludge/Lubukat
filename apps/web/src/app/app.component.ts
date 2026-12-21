@@ -55,7 +55,12 @@ import { CatalogApiService, CatalogItem, Recommendation } from './catalog-api.se
         <div class="section-heading recommendation-heading"><div><p class="eyebrow">FÜR DICH ENTDECKT</p><h2>Das könnte dir auch gefallen</h2></div></div>
         <p class="hint" *ngIf="loading">Wir suchen passende Medien im Katalog …</p>
         <div class="recommendations" *ngIf="recommendations.length">
-          <article class="recommendation" *ngFor="let rec of recommendations; let i = index">
+          <article class="recommendation" *ngFor="let rec of recommendations; let i = index"
+            role="button" tabindex="0"
+            [attr.aria-label]="'Empfehlungen für ' + rec.item.title + ' anzeigen'"
+            (click)="select(rec.item)"
+            (keydown.enter)="select(rec.item)"
+            (keydown.space)="$event.preventDefault(); select(rec.item)">
             <span class="rank">{{(i+1).toString().padStart(2,'0')}}</span>
             <span class="cover" [class.no-cover]="!rec.item.cover">
               <img *ngIf="rec.item.cover" [src]="rec.item.cover" [alt]="'Cover: ' + rec.item.title" loading="lazy">
