@@ -51,10 +51,10 @@ app.get("/api/catalog/search", async (c) => {
     ORDER BY CASE WHEN title LIKE ? ESCAPE '\\' THEN 0 ELSE 1 END, title COLLATE NOCASE
     LIMIT 30
   `).bind(libraryId, term, term, term, term).all();
-  const items = result.results.map((row: Record<string, unknown>) => ({
-    ...row,
-    catalogUrl: literaCatalogUrl(String(row.rawJson ?? "{}"))
-  }));
+  const items = result.results.map((row: Record<string, unknown>) => {
+    const { rawJson, ...item } = row;
+    return { ...item, catalogUrl: literaCatalogUrl(String(rawJson ?? "{}")) };
+  });
   return c.json({ library, items });
 });
 
