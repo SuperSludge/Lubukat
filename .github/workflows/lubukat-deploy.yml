@@ -6,9 +6,6 @@ on:
     branches: [main]
     paths:
       - 'apps/**'
-      - 'tools/recommender/**'
-      - 'tools/catalog-importer/**'
-      - '.github/workflows/lubukat-deploy.yml'
 
 permissions:
   contents: read
@@ -68,9 +65,13 @@ jobs:
           echo "api_url=$api_url" >> "$GITHUB_OUTPUT"
           echo "Deployed API: $api_url"
 
-      - name: Check frontend dependency vulnerabilities\n        working-directory: apps/web\n        run: npm audit --audit-level=high\n\n      - name: Install frontend dependencies
+      - name: Install frontend dependencies
         working-directory: apps/web
         run: npm install --no-audit --no-fund
+
+      - name: Check frontend dependency vulnerabilities
+        working-directory: apps/web
+        run: npm audit --audit-level=high
 
       - name: Configure frontend API URL
         working-directory: apps/web
