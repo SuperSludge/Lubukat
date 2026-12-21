@@ -8,14 +8,8 @@ export interface GoogleBooksCatalogMatch {
   id: string;
   title: string;
   author: string | null;
+  mediaType: string | null;
   catalogUrl: string | null;
-}
-
-export interface CatalogMatchDiagnostic {
-  reason: string;
-  message: string;
-  isbnChecks: { isbn: string; matchCount: number; matches: { id: string; title: string; author: string | null; isbn: string | null }[] }[];
-  titleAuthorCheck: { title: string; authors: string[]; matchCount: number; matches: { id: string; title: string; author: string | null; isbn: string | null }[] } | null;
 }
 
 export interface GoogleBooksSuggestion {
@@ -26,9 +20,7 @@ export interface GoogleBooksSuggestion {
   publishedDate: string | null;
   thumbnail: string | null;
   infoLink: string | null;
-  availability: "in_catalog" | "not_in_catalog" | "unknown";
-  catalogMatch: GoogleBooksCatalogMatch | null;
-  catalogDiagnostic: CatalogMatchDiagnostic | null;
+  authorsInCatalog: GoogleBooksCatalogMatch[];
 }
 
 interface GoogleVolume {
@@ -55,22 +47,6 @@ interface CatalogRow {
   author: string | null;
   isbn?: string | null;
   catalog_url: string | null;
-}
-
-function normalizeIsbn(value: string): string {
-  return value.toUpperCase().replace(/[^0-9X]/g, "");
-}
-
-function normalizeText(value: string): string {
-  return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("de");
-}
-
-function normalizeCatalogTitle(value: string): string {
-  return normalizeText(value)
-    .replace(/^\s*\d+\s*\/\s*/, "")
-    .replace(/[’‘'"`]/g, "")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
 }
 
 function normalizeAuthor(value: string): string {
@@ -151,139 +127,51 @@ async function findGoogleVolume(
   return null;
 }
 
-async function findCatalogMatch(
+async function findCatalogAuthorBooks(
   db: D1Database,
   libraryId: string,
-  volume: GoogleVolume
-): Promise<{
-  status: GoogleBooksSuggestion["availability"];
-  match: GoogleBooksCatalogMatch | null;
-  diagnostic: CatalogMatchDiagnostic | null;
-}> {
-  const info = volume.volumeInfo;
-  const identifiers = [...new Set((info?.industryIdentifiers ?? [])
-    .map(item => normalizeIsbn(item.identifier ?? ""))
-    .filter(value => value.length === 10 || value.length === 13))];
-  const isbnChecks: CatalogMatchDiagnostic["isbnChecks"] = [];
-  const isbnMatches = new Map<string, CatalogRow & { raw_json: string }>();
+  authors: string[]
+): Promise<GoogleBooksCatalogMatch[]> {
+  const matches = new Map<string, GoogleBooksCatalogMatch>();
 
-  for (const isbn of identifiers) {
+  for (const author of authors) {
+    const tokens = normalizeAuthor(author).split(/\s+/).filter(token => token.length > 1);
+    if (!tokens.length) continue;
+    const surname = author.trim().split(/\s+/).filter(Boolean).at(-1) ?? "";
+    if (surname.length < 2) continue;
+
     const rows = await db.prepare(`
-      SELECT source_item_id, title, author, isbn, raw_json
+      SELECT source_item_id, title, author, media_type, raw_json
       FROM catalog_items
-      WHERE library_id = ?
-        AND REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(UPPER(isbn), '-', ''), ' ', ''), 'ISBN', ''), ':', ''), '.', '') = ?
-      LIMIT 20
-    `).bind(libraryId, isbn).all<CatalogRow & { raw_json: string }>();
-    const matches = rows.results.map(row => ({
-      id: row.source_item_id, title: row.title, author: row.author, isbn: row.isbn ?? null
-    }));
-    isbnChecks.push({ isbn, matchCount: matches.length, matches });
-    for (const row of rows.results) isbnMatches.set(row.source_item_id, row);
-  }
+      WHERE library_id = ? AND author LIKE ? COLLATE NOCASE
+    `).bind(libraryId, `%${surname}%`).all<CatalogRow & { media_type: string | null; raw_json: string }>();
 
-  if (isbnMatches.size === 1) {
-    const row = [...isbnMatches.values()][0];
-    return {
-      status: "in_catalog",
-      match: { id: row.source_item_id, title: row.title, author: row.author, catalogUrl: safeCatalogUrl(row.raw_json) },
-      diagnostic: null
-    };
-  }
-  if (isbnMatches.size > 1) {
-    return {
-      status: "unknown", match: null,
-      diagnostic: {
-        reason: "multiple_isbn_matches",
-        message: "Die Google-ISBN(s) passen auf mehrere unterschiedliche Katalogeinträge.",
-        isbnChecks, titleAuthorCheck: null
-      }
-    };
-  }
-
-  const title = info?.title?.trim();
-  const authors = info?.authors ?? [];
-  if (title && authors.length) {
-    const titleAuthorMatches = new Map<string, CatalogRow & { raw_json: string }>();
-    const normalizedTitle = normalizeCatalogTitle(title);
-    // Search by a distinctive title token first; punctuation in catalog titles
-    // must not prevent SQL LIKE from finding the candidate row.
-    const titleNeedle = normalizedTitle.split(/\s+/)
-      .filter(token => token.length >= 8)
-      .sort((a, b) => b.length - a.length)[0] ?? "";
-    const rows = titleNeedle
-      ? await db.prepare(`
-          SELECT source_item_id, title, author, isbn, raw_json
-          FROM catalog_items
-          WHERE library_id = ? AND title LIKE ?
-          LIMIT 100
-        `).bind(libraryId, `%${titleNeedle}%`).all<CatalogRow & { raw_json: string }>()
-      : { results: [] as (CatalogRow & { raw_json: string })[] };
     for (const row of rows.results) {
-      if (normalizeCatalogTitle(row.title) !== normalizedTitle || !row.author) continue;
-      const catalogAuthorTokens = new Set(normalizeAuthor(row.author).split(/\\s+/));
-      if (authors.slice(0, 3).some(author =>
-        normalizeAuthor(author).split(/\\s+/).every(token => catalogAuthorTokens.has(token))
-      )) {
-        titleAuthorMatches.set(row.source_item_id, row);
-      }
+      if (!row.author) continue;
+      const catalogTokens = new Set(normalizeAuthor(row.author).split(/\s+/));
+      if (!tokens.every(token => catalogTokens.has(token))) continue;
+      matches.set(row.source_item_id, {
+        id: row.source_item_id,
+        title: row.title,
+        author: row.author,
+        mediaType: row.media_type,
+        catalogUrl: safeCatalogUrl(row.raw_json)
+      });
     }
-    const matches = [...titleAuthorMatches.values()].map(row => ({
-      id: row.source_item_id, title: row.title, author: row.author, isbn: row.isbn ?? null
-    }));
-    const titleAuthorCheck = { title, authors: authors.slice(0, 3), matchCount: matches.length, matches };
-
-    if (titleAuthorMatches.size === 1) {
-      const row = [...titleAuthorMatches.values()][0];
-      return {
-        status: "in_catalog",
-        match: { id: row.source_item_id, title: row.title, author: row.author, catalogUrl: safeCatalogUrl(row.raw_json) },
-        diagnostic: null
-      };
-    }
-    if (titleAuthorMatches.size > 1) {
-      return {
-        status: "unknown", match: null,
-        diagnostic: {
-          reason: "multiple_title_author_matches",
-          message: "Titel und Autor passen auf mehrere Katalogeinträge.",
-          isbnChecks, titleAuthorCheck
-        }
-      };
-    }
-    return {
-      status: identifiers.length ? "unknown" : "not_in_catalog",
-      match: null,
-      diagnostic: {
-        reason: identifiers.length ? "isbn_and_title_author_no_match" : "title_author_no_match",
-        message: identifiers.length
-          ? "Keine der von Google gelieferten ISBNs und auch Titel + Autor ergeben keinen Katalogtreffer."
-          : "Titel + Autor wurden im Katalog nicht exakt gefunden; Google liefert für diesen Vorschlag keine ISBN.",
-        isbnChecks, titleAuthorCheck
-      }
-    };
   }
 
-  return {
-    status: "unknown", match: null,
-    diagnostic: {
-      reason: "insufficient_google_metadata",
-      message: "Google Books liefert weder ausreichend ISBN-Daten noch Titel und Autor für einen zuverlässigen Abgleich.",
-      isbnChecks, titleAuthorCheck: null
-    }
-  };
+  return [...matches.values()].sort((a, b) => a.title.localeCompare(b.title, "de"));
 }
 
 /**
  * Finds related books through public Google Books volume searches and annotates
- * each result with a match against this library's own catalog.
+ * each result with all catalog titles by the same author.
  */
 export async function getGoogleBooksRecommendations(
   db: D1Database,
   libraryId: string,
   source: GoogleBooksSource,
-  apiKey: string,
-  excludedCatalogIds: Set<string>
+  apiKey: string
 ): Promise<GoogleBooksSuggestion[]> {
   const sourceVolume = await findGoogleVolume(source, apiKey);
   if (!sourceVolume?.id) return [];
@@ -338,8 +226,7 @@ export async function getGoogleBooksRecommendations(
     if (normalizeText(info.title) === normalizeText(source.title)) continue;
     seen.add(volume.id);
 
-    const catalog = await findCatalogMatch(db, libraryId, volume);
-    if (catalog.match && excludedCatalogIds.has(catalog.match.id)) continue;
+    const authorsInCatalog = await findCatalogAuthorBooks(db, libraryId, info.authors ?? []);
 
     suggestions.push({
       id: volume.id,
@@ -349,9 +236,7 @@ export async function getGoogleBooksRecommendations(
       publishedDate: info.publishedDate ?? null,
       thumbnail: info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail ?? null,
       infoLink: info.infoLink ?? null,
-      availability: catalog.status,
-      catalogMatch: catalog.match,
-      catalogDiagnostic: catalog.diagnostic
+      authorsInCatalog
     });
   }
   return suggestions;
