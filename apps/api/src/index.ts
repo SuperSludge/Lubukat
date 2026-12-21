@@ -59,7 +59,7 @@ app.get("/api/recommendations", async (c) => {
   if (!itemId) return c.json({ error: "itemId fehlt." }, 400);
   const result = await c.env.DB.prepare(`
     SELECT c.source_item_id AS id, c.title, c.media_type AS mediaType, c.author,
-      c.isbn, c.cover_url AS cover, r.content_score AS contentScore,
+      c.isbn, c.cover_url AS cover, c.raw_json AS rawJson, r.content_score AS contentScore,
       r.final_score AS finalScore, r.position, r.reasons_json AS reasonsJson
     FROM recommendations r
     JOIN catalog_items c ON c.library_id = r.library_id AND c.source_item_id = r.target_item_id
@@ -72,11 +72,19 @@ app.get("/api/recommendations", async (c) => {
     FROM catalog_items WHERE library_id = ? AND source_item_id = ?
   `).bind(libraryId, itemId).first();
   if (!source) return c.json({ error: "Medium nicht gefunden." }, 404);
-  const recommendations = result.results.map((row: Record<string, unknown>) => ({
-    item: { id: row.id, title: row.title, mediaType: row.mediaType, author: row.author, isbn: row.isbn, cover: row.cover },
-    contentScore: row.contentScore, finalScore: row.finalScore,
-    reasons: JSON.parse(String(row.reasonsJson ?? "[]"))
-  }));
+  const recommendations = result.results.map((row: Record<string, unknown>) => {
+    const raw = JSON.parse(String(row.rawJson ?? "{}")) as { url?: string };
+    return {
+      item: {
+        id: row.id, title: row.title, mediaType: row.mediaType, author: row.author,
+        isbn: row.isbn, cover: row.cover,
+        catalogUrl: typeof raw.url === "string" && raw.url.startsWith("https://ludesch.litkatalog.eu/litterare/manDetail/")
+          ? raw.url : null
+      },
+      contentScore: row.contentScore, finalScore: row.finalScore,
+      reasons: JSON.parse(String(row.reasonsJson ?? "[]"))
+    };
+  });
   return c.json({ library, source, recommendations });
 });
 
