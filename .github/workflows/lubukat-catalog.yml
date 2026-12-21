@@ -63,7 +63,22 @@ jobs:
         working-directory: apps/api
         run: npx wrangler d1 migrations apply lubukat --remote
 
-      - name: Check importer syntax\n        run: node --check tools/catalog-importer/src/build-sql.mjs\n\n      - name: Build temporary staging SQL
+      - name: Export pre-import D1 backup
+        working-directory: apps/api
+        run: |
+          mkdir -p ../../backup
+          npx wrangler d1 export lubukat --remote --output "../../backup/lubukat-before-import-$CATALOG_BATCH_ID.sql" --skip-confirmation
+
+      - name: Store pre-import backup outside the repository
+        uses: actions/upload-artifact@v4
+        with:
+          name: lubukat-d1-backup-${{ github.run_id }}
+          path: backup/*.sql
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Check importer syntax
+        run: node --check tools/catalog-importer/src/build-sql.mjs\n\n      - name: Build temporary staging SQL
         run: node tools/catalog-importer/src/build-sql.mjs data/catalog.json data/catalog-import-sql "$CATALOG_BATCH_ID" 250
 
       - name: Clear abandoned staging batches
@@ -88,4 +103,4 @@ jobs:
 
       - name: Remove temporary catalog files
         if: always()
-        run: rm -rf data/catalog.json data/catalog-report.json data/catalog-import-sql
+        run: rm -rf data/catalog.json data/catalog-report.json data/catalog-import-sql backup
