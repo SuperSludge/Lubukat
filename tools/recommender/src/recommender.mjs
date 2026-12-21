@@ -121,6 +121,20 @@ function sharedValues(left, right, field) {
   return leftValues.filter(value => rightValues.has(value));
 }
 
+function matchDetails(left, right, components) {
+  return Object.fromEntries(Object.entries(components).map(([field, score]) => {
+    const leftTerms = documentTerms(left, field);
+    const rightTerms = documentTerms(right, field);
+    const commonTerms = [...leftTerms].filter(term => rightTerms.has(term)).sort();
+    return [field, {
+      score,
+      sharedValues: sharedValues(left, right, field),
+      sharedTerms: commonTerms.slice(0, 12),
+      sharedTermCount: commonTerms.length
+    }];
+  }));
+}
+
 function duplicateInSameMediaType(source, candidate) {
   if (!source.mediaType || source.mediaType !== candidate.mediaType) return false;
   const sourceIsbn = normalize(source.isbn);
@@ -172,7 +186,7 @@ export function recommend(source, catalog, options = {}) {
     if ((components.description ?? 0) >= 0.2) reasons.push({ type: "similar_description" });
     if (sameMediaType) reasons.push({ type: "same_media_type" });
 
-    ranked.push({ item: candidate, contentScore, finalScore, components, reasons });
+    ranked.push({ item: candidate, contentScore, finalScore, components, matchDetails: matchDetails(source, candidate, components), sameMediaType, reasons });
   }
 
   return ranked
