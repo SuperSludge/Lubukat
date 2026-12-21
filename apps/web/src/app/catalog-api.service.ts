@@ -1,0 +1,50 @@
+import { Injectable } from '@angular/core';
+import { environment } from '../environments/environment';
+
+export interface CatalogItem {
+  id: string;
+  title: string;
+  mediaType?: string | null;
+  author?: string | null;
+  isbn?: string | null;
+  cover?: string | null;
+  description?: string | null;
+}
+export interface Recommendation {
+  item: CatalogItem;
+  contentScore: number;
+  finalScore: number;
+  reasons: { type: string; value?: string }[];
+}
+export interface RecommendationResult {
+  source: CatalogItem;
+  recommendations: Recommendation[];
+}
+interface SearchResult { items: CatalogItem[]; }
+interface ApiError { error?: string; }
+
+@Injectable({ providedIn: 'root' })
+export class CatalogApiService {
+  private readonly apiUrl = environment.apiUrl;
+  private readonly libraryId = environment.libraryId;
+
+  async search(query: string): Promise<CatalogItem[]> {
+    const url = new URL('/api/catalog/search', this.apiUrl);
+    url.searchParams.set('library', this.libraryId);
+    url.searchParams.set('q', query);
+    const response = await fetch(url);
+    const data = await response.json() as SearchResult & ApiError;
+    if (!response.ok) throw new Error(data.error || 'Die Suche ist fehlgeschlagen.');
+    return data.items;
+  }
+
+  async recommendations(itemId: string): Promise<RecommendationResult> {
+    const url = new URL('/api/recommendations', this.apiUrl);
+    url.searchParams.set('library', this.libraryId);
+    url.searchParams.set('itemId', itemId);
+    const response = await fetch(url);
+    const data = await response.json() as RecommendationResult & ApiError;
+    if (!response.ok) throw new Error(data.error || 'Empfehlungen konnten nicht geladen werden.');
+    return data;
+  }
+}
