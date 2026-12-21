@@ -44,7 +44,7 @@ for (const [kind, statements] of [["catalog", catalogStatements], ["recommendati
   for (let start = 0; start < statements.length; start += batchSize) {
     const chunk = statements.slice(start, start + batchSize);
     const file = `${String(++fileIndex).padStart(3, "0")}-${kind}.sql`;
-    await writeFile(`${outputDir}/${file}`, ["BEGIN TRANSACTION;", ...chunk, "COMMIT;"].join("\\n") + "\\n");
+    await writeFile(`${outputDir}/${file}`, ["BEGIN TRANSACTION;", ...chunk, "COMMIT;"].join("\n") + "\n");
   }
 }
 console.log(`Prepared ${catalogStatements.length} catalog rows and ${recommendationStatements.length} recommendations in ${outputDir}`);
