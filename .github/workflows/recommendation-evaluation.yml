@@ -29,6 +29,6 @@ jobs:
         run: npm run evaluate
       - uses: actions/upload-artifact@v4
         with:
-          name: ludera-recommendation-evaluation
+          name: lubukat-recommendation-evaluation
           path: data/recommendation-evaluation.json
           retention-days: 14
